@@ -13,6 +13,7 @@ from custom_components.duux.const import (
     DUUX_STID_EDGEHEATER_2023_V1,
     DUUX_STID_EDGEHEATER_V2,
     DUUX_STID_NEO,
+    DUUX_STID_NORTH,
     DUUX_STID_WHISPER_FLEX_2,
     DUUX_STID_WHISPER_FLEX_ELIVATE,
 )
@@ -65,6 +66,9 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
         elif sensor_type_id == DUUX_STID_BRIGHT_2:
             entities.append(DuuxNightModeSwitch(coordinator, api, device))
             entities.append(DuuxIonizerSwitch(coordinator, api, device))
+
+        elif sensor_type_id == DUUX_STID_NORTH:
+            entities.append(DuuxNightModeSwitch(coordinator, api, device))
 
     async_add_entities(entities)
 

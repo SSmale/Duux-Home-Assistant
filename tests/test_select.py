@@ -7,6 +7,7 @@ from custom_components.duux.select import (
     DuuxHorizontalOscillationSelect,
     DuuxHorizontalSwingSelect,
     DuuxNeoSpeedSelector,
+    DuuxNorthTimerSelector,
     DuuxTimerSelector,
     DuuxVerticalOscillationSelect,
     DuuxVerticalTiltSelect,
@@ -33,7 +34,7 @@ def test_horizontal_oscillation_current_option(make_coordinator, mock_api):
     assert entity.options == ["Off", "30°", "60°", "90°"]
 
 
-async def test_horizontal_oscillation_select_option_calls_set_horosc(
+async def test_horizontal_oscillation_select_option_calls_set_horosc_angle(
     make_coordinator, mock_api, make_hass
 ):
     device = {"id": 1, "deviceId": "AA:BB", "displayName": "Fan"}
@@ -44,7 +45,7 @@ async def test_horizontal_oscillation_select_option_calls_set_horosc(
 
     await entity.async_select_option("90°")
 
-    mock_api.set_horosc.assert_called_once_with("AA:BB", 3)
+    mock_api.set_horosc_angle.assert_called_once_with("AA:BB", 3)
     assert entity.current_option == "90°"
 
 
@@ -59,7 +60,7 @@ async def test_swing_family_unknown_option_is_ignored(
 
     await entity.async_select_option("not-a-real-option")
 
-    mock_api.set_horosc.assert_not_called()
+    mock_api.set_horosc_angle.assert_not_called()
 
 
 def test_swing_family_current_option_with_unrecognised_raw_value_returns_none(
@@ -197,7 +198,7 @@ def test_timer_selector_current_option(device_by_stid, make_coordinator, mock_ap
     entity = DuuxTimerSelector(coordinator, mock_api, device)
 
     assert entity.current_option == "4"
-    assert entity.options == [str(n) for n in range(0, 25)]
+    assert entity.options == [str(n) for n in range(25)]
 
 
 def test_timer_selector_current_option_none_when_missing(make_coordinator, mock_api):
@@ -325,3 +326,41 @@ async def test_async_setup_entry_dispatches_expected_selects_per_device(
     # (FanEntityFeature.OSCILLATE), so it must NOT get a DuuxHorizontalOscillationSelect
     # even though horosc is present in its coordinator data.
     assert "AA:00:00:00:00:12" not in by_device
+    # North (STID 42): timer selector
+    assert by_device["AA:00:00:00:00:13"] == ["DuuxNorthTimerSelector"]
+
+
+# ---------------------------------------------------------------------------
+# DuuxNorthTimerSelector (also powers the unit on for non zero values)
+# ---------------------------------------------------------------------------
+
+
+async def test_north_timer_selector_nonzero_also_powers_on(
+    device_by_stid, make_coordinator, mock_api, make_hass
+):
+    device = device_by_stid(42)
+    coordinator = make_coordinator({**device["latestData"]["fullData"], "power": 0})
+    entity = attach_hass(
+        DuuxNorthTimerSelector(coordinator, mock_api, device), make_hass()
+    )
+
+    await entity.async_select_option("2")
+
+    mock_api.set_power.assert_called_once_with(device["deviceId"], True)
+    mock_api.set_timer.assert_called_once_with(device["deviceId"], "2")
+    assert entity.current_option == "2"
+
+
+async def test_north_timer_selector_zero_does_not_power_on(
+    device_by_stid, make_coordinator, mock_api, make_hass
+):
+    device = device_by_stid(42)
+    coordinator = make_coordinator({**device["latestData"]["fullData"], "power": 0})
+    entity = attach_hass(
+        DuuxNorthTimerSelector(coordinator, mock_api, device), make_hass()
+    )
+
+    await entity.async_select_option("0")
+
+    mock_api.set_power.assert_not_called()
+    mock_api.set_timer.assert_called_once_with(device["deviceId"], "0")

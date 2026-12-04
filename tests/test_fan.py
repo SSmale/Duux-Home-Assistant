@@ -426,7 +426,9 @@ async def test_fan_autodiscovery_set_preset_mode_sends_built_command(
         },
     }
     coordinator = make_coordinator({"mode": "0"})
-    entity = attach_hass(DuuxFanAutoDiscovery(coordinator, mock_api, device), make_hass())
+    entity = attach_hass(
+        DuuxFanAutoDiscovery(coordinator, mock_api, device), make_hass()
+    )
 
     await entity.async_set_preset_mode("Night")
 
@@ -438,7 +440,9 @@ async def test_fan_autodiscovery_set_preset_mode_sends_built_command(
 # ---------------------------------------------------------------------------
 
 
-def test_available_false_when_device_offline(device_by_stid, make_coordinator, mock_api):
+def test_available_false_when_device_offline(
+    device_by_stid, make_coordinator, mock_api
+):
     device = device_by_stid(36)
     data = dict(device["latestData"]["fullData"])
     data["online"] = False

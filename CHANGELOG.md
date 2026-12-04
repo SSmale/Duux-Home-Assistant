@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.17.1](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.0...v2.17.1) (2026-06-27)
+
+## [2.17.1-pre-121.1](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.0...v2.17.1-pre-121.1) (2026-06-26)
+
+### Fixed
+
+* use set_horosc_angle() instead of non-existent set_horosc() ([168f5a8](https://github.com/SSmale/Duux-Home-Assistant/commit/168f5a85ebcff55fa10528ac14fad737cfbdad2f))
+
+## [2.17.0](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.16.1...v2.17.0) (2026-06-25)
+
+### Added
+
+* adds support for Duux North AC ([#116](https://github.com/SSmale/Duux-Home-Assistant/issues/116)) ([94789f0](https://github.com/SSmale/Duux-Home-Assistant/commit/94789f02328a9c04f425c1f9c34fcb979a167023)), closes [#115](https://github.com/SSmale/Duux-Home-Assistant/issues/115)
+
+## [2.17.0-pre-115.2](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.0-pre-115.1...v2.17.0-pre-115.2) (2026-06-24)
+
+### Fixed
+
+* prevent UnboundLocalError in async_set_preset_mode ([#110](https://github.com/SSmale/Duux-Home-Assistant/issues/110)) ([#114](https://github.com/SSmale/Duux-Home-Assistant/issues/114)) ([67d451f](https://github.com/SSmale/Duux-Home-Assistant/commit/67d451f7013c78374445c53ec4174e4dcbcd24ef))
+
 ## [2.16.1](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.16.0...v2.16.1) (2026-06-24)
 
 ### Fixed
@@ -372,5 +392,9 @@ All notable changes to this project will be documented in this file.
 * [ ] Add sensor entities for power consumption
 * [ ] Local API support (if available)
 * [ ] Energy dashboard integration
+
+
+
+
 
 

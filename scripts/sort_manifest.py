@@ -3,6 +3,7 @@
 
 domain and name come first; all other keys follow alphabetically.
 """
+
 import json
 import sys
 from pathlib import Path

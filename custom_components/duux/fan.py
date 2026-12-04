@@ -172,7 +172,11 @@ class DuuxFan(CoordinatorEntity, FanEntity):
         """Return the current preset mode."""
         mode = (self.coordinator.data or {}).get("mode")
 
-        return {0: PRESET_MODE_NORMAL, 1: PRESET_MODE_NATURAL, 2: PRESET_MODE_NIGHT}.get(mode)
+        return {
+            0: PRESET_MODE_NORMAL,
+            1: PRESET_MODE_NATURAL,
+            2: PRESET_MODE_NIGHT,
+        }.get(mode)
 
     async def async_turn_on(
         self,

@@ -7,9 +7,11 @@ real coordinator's network/event-loop machinery -- that machinery is exercised
 directly in the DuuxDataUpdateCoordinator tests further down instead.
 """
 
+from typing import ClassVar
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from homeassistant.helpers.update_coordinator import UpdateFailed
 
 from custom_components.duux import (
     DuuxDataUpdateCoordinator,
@@ -18,7 +20,6 @@ from custom_components.duux import (
     async_unload_entry,
     const,
 )
-from homeassistant.helpers.update_coordinator import UpdateFailed
 
 
 class FakeConfigEntry:
@@ -30,7 +31,7 @@ class FakeConfigEntry:
 class FakeCoordinatorForSetup:
     """Stands in for DuuxDataUpdateCoordinator inside async_setup_entry tests."""
 
-    instances = []
+    instances: ClassVar[list] = []
 
     def __init__(self, hass, api, device_id, device_name, config_entry=None):
         self.hass = hass
@@ -210,7 +211,10 @@ async def test_coordinator_update_data_returns_api_payload(fake_hass):
     api.get_device_status.return_value = {"power": 1, "sp": 21}
 
     coordinator = DuuxDataUpdateCoordinator(
-        fake_hass, api=api, device_id="AA:BB", device_name="Test Device",
+        fake_hass,
+        api=api,
+        device_id="AA:BB",
+        device_name="Test Device",
         config_entry=MagicMock(),
     )
 
@@ -225,7 +229,10 @@ async def test_coordinator_update_data_wraps_errors_in_update_failed(fake_hass):
     api.get_device_status.side_effect = RuntimeError("connection reset")
 
     coordinator = DuuxDataUpdateCoordinator(
-        fake_hass, api=api, device_id="AA:BB", device_name="Test Device",
+        fake_hass,
+        api=api,
+        device_id="AA:BB",
+        device_name="Test Device",
         config_entry=MagicMock(),
     )
 
@@ -244,7 +251,9 @@ async def test_coordinator_update_data_wraps_errors_in_update_failed(fake_hass):
 
 
 def _make_entity(entity_id, device_id):
-    return type("RegistryEntity", (), {"entity_id": entity_id, "device_id": device_id})()
+    return type(
+        "RegistryEntity", (), {"entity_id": entity_id, "device_id": device_id}
+    )()
 
 
 async def test_async_remove_config_entry_device_removes_all_matching_entities(
