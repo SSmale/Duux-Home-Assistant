@@ -2,7 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
-## [2.17.2-pre-126.1](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.1...v2.17.2-pre-126.1) (2026-07-22)
+## [2.17.2](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.1...v2.17.2) (2026-12-08)
+
+### Fixed
+
+* remove requests requirement so hassfest validation passes ([#144](https://github.com/SSmale/Duux-Home-Assistant/issues/144)) ([cf1a337](https://github.com/SSmale/Duux-Home-Assistant/commit/cf1a33763d99c915565ac3682c7ff0daa5bd4a10))
 
 ## [2.17.1](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.0...v2.17.1) (2026-06-27)
 
