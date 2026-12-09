@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.18.0-pre-138.1](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.2...v2.18.0-pre-138.1) (2026-12-09)
+
+* only ignore commits tagged [skip ci] or [ci skip] in commitlint ([#145](https://github.com/SSmale/Duux-Home-Assistant/issues/145)) ([7d3e0b2](https://github.com/SSmale/Duux-Home-Assistant/commit/7d3e0b27c8f6a45d6bcad239a0800390f25518ec))
+* patch persistent_notification via its component module ([5a5c113](https://github.com/SSmale/Duux-Home-Assistant/commit/5a5c1134f5758e9fd2dd8b4e85a4471475d0d92b))
+* require Home Assistant 2024.11.0 for reauth and reconfigure helpers ([5848491](https://github.com/SSmale/Duux-Home-Assistant/commit/5848491b6b9a422728d55eb746649fdd46de84b6))
+
+### Added
+
+* added passwordless authentication method ([6fc149c](https://github.com/SSmale/Duux-Home-Assistant/commit/6fc149c954f8bc9f8e10423d26ced8c9b999aa35))
+* added passwordless authentication method ([9da8c3e](https://github.com/SSmale/Duux-Home-Assistant/commit/9da8c3e303812396d5d10e8a93daf5b4b902ebd9))
+
+### Fixed
+
+* set min_temp to 5 for Duux Threesixty 2023 ([bf2e3b2](https://github.com/SSmale/Duux-Home-Assistant/commit/bf2e3b210b7fb739164f81a7e747f28b75259eac))
+
 ## [2.17.2](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.1...v2.17.2) (2026-12-08)
 
 ### Fixed
@@ -398,6 +413,7 @@ All notable changes to this project will be documented in this file.
 * [ ] Add sensor entities for power consumption
 * [ ] Local API support (if available)
 * [ ] Energy dashboard integration
+
 
 
 
