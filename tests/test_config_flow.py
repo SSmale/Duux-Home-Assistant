@@ -202,7 +202,7 @@ async def test_reauth_updates_existing_entry_and_removes_password(fake_hass):
             "custom_components.duux.config_flow.DuuxPasswordlessAuth.verify_code",
             return_value="replacement-token",
         ),
-        patch("homeassistant.config_entries.persistent_notification.async_dismiss"),
+        patch("homeassistant.components.persistent_notification.async_dismiss"),
     ):
         result = await flow.async_step_verify_code({"code": "Ab12Cd34"})
     assert result["type"] is FlowResultType.ABORT
@@ -323,7 +323,7 @@ async def test_cancelled_inflight_reauth_does_not_update_credentials(fake_hass):
     fake_hass.async_create_task = create_task
     with (
         patch.object(auth.session, "close") as close,
-        patch("homeassistant.config_entries.persistent_notification.async_dismiss"),
+        patch("homeassistant.components.persistent_notification.async_dismiss"),
     ):
         pending = asyncio.create_task(flow.async_step_verify_code({"code": "Ab12Cd34"}))
         await started.wait()
