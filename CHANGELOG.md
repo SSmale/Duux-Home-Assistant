@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.17.3-pre-126.1](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.2...v2.17.3-pre-126.1) (2026-12-08)
+
+* merge master into pre-126 ([47a6cf7](https://github.com/SSmale/Duux-Home-Assistant/commit/47a6cf7b6b98e651eaae4a42730d0ba1e2a25613))
+* only ignore commits tagged [skip ci] or [ci skip] in commitlint ([#145](https://github.com/SSmale/Duux-Home-Assistant/issues/145)) ([7d3e0b2](https://github.com/SSmale/Duux-Home-Assistant/commit/7d3e0b27c8f6a45d6bcad239a0800390f25518ec))
+* **release:** 2.17.2-pre-126.1 [skip ci] ([9321ea7](https://github.com/SSmale/Duux-Home-Assistant/commit/9321ea76c24a8bec2224a789e6ef34ec2f271c5e))
+
+### Fixed
+
+* correctly classify Duux Neo as humidifier instead of air purifier ([#126](https://github.com/SSmale/Duux-Home-Assistant/issues/126)) ([fd83547](https://github.com/SSmale/Duux-Home-Assistant/commit/fd83547b79e9d104a94a5695b5666d2294cc7e29))
+
 ## [2.17.2](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.1...v2.17.2) (2026-12-08)
 
 ### Fixed
@@ -398,6 +408,7 @@ All notable changes to this project will be documented in this file.
 * [ ] Add sensor entities for power consumption
 * [ ] Local API support (if available)
 * [ ] Energy dashboard integration
+
 
 
 
