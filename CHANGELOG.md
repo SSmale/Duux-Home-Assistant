@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.17.3](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.2...v2.17.3) (2026-12-10)
+
+* add ADR on keeping on release commits ([#147](https://github.com/SSmale/Duux-Home-Assistant/issues/147)) ([1352324](https://github.com/SSmale/Duux-Home-Assistant/commit/13523241e01a8b3ea63f17328833c13a6ac49377))
+* only ignore commits tagged [skip ci] or [ci skip] in commitlint ([#145](https://github.com/SSmale/Duux-Home-Assistant/issues/145)) ([7d3e0b2](https://github.com/SSmale/Duux-Home-Assistant/commit/7d3e0b27c8f6a45d6bcad239a0800390f25518ec))
+
+### Fixed
+
+* fixes the neo type ([#127](https://github.com/SSmale/Duux-Home-Assistant/issues/127)) ([2a663ac](https://github.com/SSmale/Duux-Home-Assistant/commit/2a663acc1eb397b6f6763bad575aae340857f668)), references [#126](https://github.com/SSmale/Duux-Home-Assistant/issues/126)
+
 ## [2.17.3-pre-126.1](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.2...v2.17.3-pre-126.1) (2026-12-08)
 
 * merge master into pre-126 ([47a6cf7](https://github.com/SSmale/Duux-Home-Assistant/commit/47a6cf7b6b98e651eaae4a42730d0ba1e2a25613))
@@ -408,6 +417,7 @@ All notable changes to this project will be documented in this file.
 * [ ] Add sensor entities for power consumption
 * [ ] Local API support (if available)
 * [ ] Energy dashboard integration
+
 
 
 

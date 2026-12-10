@@ -10,5 +10,5 @@
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/ssmale/Duux-Home-Assistant/issues",
   "requirements": [],
-  "version": "2.17.3-pre-126.1"
+  "version": "2.17.3"
 }
