@@ -1,13 +1,15 @@
 """Unit tests for custom_components.duux.humidifier."""
 
+from homeassistant.components.humidifier.const import HumidifierAction
+
 from custom_components.duux import const
 from custom_components.duux.humidifier import (
+    DuuxBase,
     DuuxBeamMiniDehumidifier,
     DuuxBoraDehumidifier,
     DuuxNeoHumidifier,
     async_setup_entry,
 )
-from homeassistant.components.humidifier.const import HumidifierAction
 
 
 def attach_hass(entity, hass):
@@ -215,3 +217,31 @@ async def test_async_setup_entry_dispatches_correct_entity_classes(
     assert classes_by_unique_id["duux_100007"] == "DuuxNeoHumidifier"
     humidifier_device_ids = {"duux_100005", "duux_100006", "duux_100007"}
     assert set(classes_by_unique_id) == humidifier_device_ids
+
+
+async def test_async_setup_entry_skips_unknown_humidifier_type(
+    device_by_stid, make_coordinator, mock_api, fake_hass, caplog
+):
+    device = {**device_by_stid(62), "sensorTypeId": 999}
+    entry = type("Entry", (), {"entry_id": "entry_1"})()
+    fake_hass.data[const.DOMAIN] = {
+        entry.entry_id: {
+            "api": mock_api,
+            "coordinators": {device["deviceId"]: make_coordinator({})},
+            "devices": [device],
+        }
+    }
+    added = []
+
+    await async_setup_entry(fake_hass, entry, added.append)
+
+    assert added == [[]]
+    assert "Unknown de/humidifier type 999" in caplog.text
+
+
+def test_base_humidifier_mode_defaults_to_empty(
+    device_by_stid, make_coordinator, mock_api
+):
+    entity = DuuxBase(make_coordinator({}), mock_api, device_by_stid(62))
+
+    assert entity.mode == ""

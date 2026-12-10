@@ -1,5 +1,12 @@
 """Unit tests for custom_components.duux.climate."""
 
+from homeassistant.components.climate.const import (
+    PRESET_BOOST,
+    SWING_OFF,
+    SWING_ON,
+    HVACMode,
+)
+
 from custom_components.duux import const
 from custom_components.duux.climate import (
     DuuxClimateAutoDiscovery,
@@ -9,12 +16,6 @@ from custom_components.duux.climate import (
     DuuxThreesixtyClimate,
     DuuxThreesixtyTwoClimate,
     async_setup_entry,
-)
-from homeassistant.components.climate.const import (
-    HVACMode,
-    PRESET_BOOST,
-    SWING_OFF,
-    SWING_ON,
 )
 
 
@@ -290,7 +291,7 @@ def test_north_climate_properties(device_by_stid, make_coordinator, mock_api):
 
 
 def test_north_climate_hvac_mode_off_when_powered_off(
-        device_by_stid, make_coordinator, mock_api
+    device_by_stid, make_coordinator, mock_api
 ):
     device = device_by_stid(42)
     coordinator = make_coordinator({**device["latestData"]["fullData"], "power": 0})
@@ -300,7 +301,7 @@ def test_north_climate_hvac_mode_off_when_powered_off(
 
 
 def test_north_climate_hvac_mode_unrecognised_code_falls_back_to_cool(
-        device_by_stid, make_coordinator, mock_api
+    device_by_stid, make_coordinator, mock_api
 ):
     device = device_by_stid(42)
     coordinator = make_coordinator(
@@ -312,7 +313,7 @@ def test_north_climate_hvac_mode_unrecognised_code_falls_back_to_cool(
 
 
 async def test_north_climate_set_hvac_mode_off_calls_set_power_false(
-        device_by_stid, make_coordinator, mock_api, make_hass
+    device_by_stid, make_coordinator, mock_api, make_hass
 ):
     device = device_by_stid(42)
     coordinator = make_coordinator(device["latestData"]["fullData"])
@@ -325,7 +326,7 @@ async def test_north_climate_set_hvac_mode_off_calls_set_power_false(
 
 
 async def test_north_climate_set_hvac_mode_turns_on_and_sets_mode(
-        device_by_stid, make_coordinator, mock_api, make_hass
+    device_by_stid, make_coordinator, mock_api, make_hass
 ):
     device = device_by_stid(42)
     coordinator = make_coordinator({**device["latestData"]["fullData"], "power": 0})
@@ -339,7 +340,7 @@ async def test_north_climate_set_hvac_mode_turns_on_and_sets_mode(
 
 
 async def test_north_climate_set_fan_mode(
-        device_by_stid, make_coordinator, mock_api, make_hass
+    device_by_stid, make_coordinator, mock_api, make_hass
 ):
     device = device_by_stid(42)
     coordinator = make_coordinator(device["latestData"]["fullData"])
@@ -352,7 +353,7 @@ async def test_north_climate_set_fan_mode(
 
 
 async def test_north_climate_set_swing_mode_on_reuses_set_tilt(
-        device_by_stid, make_coordinator, mock_api, make_hass
+    device_by_stid, make_coordinator, mock_api, make_hass
 ):
     device = device_by_stid(42)
     coordinator = make_coordinator(device["latestData"]["fullData"])
@@ -367,7 +368,7 @@ async def test_north_climate_set_swing_mode_on_reuses_set_tilt(
 
 
 async def test_north_climate_set_temperature(
-        device_by_stid, make_coordinator, mock_api, make_hass
+    device_by_stid, make_coordinator, mock_api, make_hass
 ):
     device = device_by_stid(42)
     coordinator = make_coordinator(device["latestData"]["fullData"])
@@ -377,3 +378,11 @@ async def test_north_climate_set_temperature(
 
     mock_api.set_temperature.assert_called_once_with(device["deviceId"], 27)
     assert entity.target_temperature == 27
+
+
+def test_base_climate_preset_mode_defaults_to_empty(
+    device_by_stid, make_coordinator, mock_api
+):
+    entity = DuuxNorthClimate(make_coordinator({}), mock_api, device_by_stid(42))
+
+    assert entity.preset_mode == ""

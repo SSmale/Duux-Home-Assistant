@@ -5,11 +5,10 @@ from custom_components.duux.sensor import (
     DuuxAirQualitySensor,
     DuuxConnectionTypeSensor,
     DuuxErrorSensor,
-    DuuxTVOCSensor,
     DuuxTempSensor,
+    DuuxTVOCSensor,
     async_setup_entry,
 )
-
 
 # ---------------------------------------------------------------------------
 # DuuxTempSensor -- plain key passthrough
@@ -43,7 +42,9 @@ def test_temp_sensor_updates_on_coordinator_push(
 # ---------------------------------------------------------------------------
 
 
-def test_tvoc_sensor_maps_raw_value_to_label(device_by_stid, make_coordinator, mock_api):
+def test_tvoc_sensor_maps_raw_value_to_label(
+    device_by_stid, make_coordinator, mock_api
+):
     device = device_by_stid(61)
     coordinator = make_coordinator(device["latestData"]["fullData"])  # tvoc == 0
     entity = DuuxTVOCSensor(coordinator, mock_api, device)

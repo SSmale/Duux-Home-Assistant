@@ -198,7 +198,7 @@ def test_timer_selector_current_option(device_by_stid, make_coordinator, mock_ap
     entity = DuuxTimerSelector(coordinator, mock_api, device)
 
     assert entity.current_option == "4"
-    assert entity.options == [str(n) for n in range(0, 25)]
+    assert entity.options == [str(n) for n in range(25)]
 
 
 def test_timer_selector_current_option_none_when_missing(make_coordinator, mock_api):
@@ -336,7 +336,7 @@ async def test_async_setup_entry_dispatches_expected_selects_per_device(
 
 
 async def test_north_timer_selector_nonzero_also_powers_on(
-        device_by_stid, make_coordinator, mock_api, make_hass
+    device_by_stid, make_coordinator, mock_api, make_hass
 ):
     device = device_by_stid(42)
     coordinator = make_coordinator({**device["latestData"]["fullData"], "power": 0})
@@ -352,7 +352,7 @@ async def test_north_timer_selector_nonzero_also_powers_on(
 
 
 async def test_north_timer_selector_zero_does_not_power_on(
-        device_by_stid, make_coordinator, mock_api, make_hass
+    device_by_stid, make_coordinator, mock_api, make_hass
 ):
     device = device_by_stid(42)
     coordinator = make_coordinator({**device["latestData"]["fullData"], "power": 0})
