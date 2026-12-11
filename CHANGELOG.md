@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.18.0-pre-125.2](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.18.0-pre-125.1...v2.18.0-pre-125.2) (2026-12-11)
+
+* add ADR on keeping on release commits ([#147](https://github.com/SSmale/Duux-Home-Assistant/issues/147)) ([1352324](https://github.com/SSmale/Duux-Home-Assistant/commit/13523241e01a8b3ea63f17328833c13a6ac49377))
+* covers the flex swing and tilt switches ([8c3af9d](https://github.com/SSmale/Duux-Home-Assistant/commit/8c3af9dcf78f0c00fc5787872763abb5b4017f11))
+* fixes test ([d4a7157](https://github.com/SSmale/Duux-Home-Assistant/commit/d4a7157a6e3b84abd7c236e54e49cfc05be6a717))
+* merge master into pre-125 ([bbe4937](https://github.com/SSmale/Duux-Home-Assistant/commit/bbe493714a516f33388809a40fad88ce983550ab))
+* merge master into pre-125 ([c63fb2e](https://github.com/SSmale/Duux-Home-Assistant/commit/c63fb2e598fc2aa11b5664cd43e20c4909d1d99b))
+* only ignore commits tagged [skip ci] or [ci skip] in commitlint ([#145](https://github.com/SSmale/Duux-Home-Assistant/issues/145)) ([7d3e0b2](https://github.com/SSmale/Duux-Home-Assistant/commit/7d3e0b27c8f6a45d6bcad239a0800390f25518ec))
+* **release:** 2.17.2 [skip ci] ([bea6629](https://github.com/SSmale/Duux-Home-Assistant/commit/bea6629e84cd00e70e1e80adfdc2a7556d95cb3f))
+* **release:** 2.17.3 [skip ci] ([97a936e](https://github.com/SSmale/Duux-Home-Assistant/commit/97a936e0d5b8efb6895550a9b0b50406c28f3e8d))
+* **release:** 2.18.0-pre-125.2 [skip ci] ([1ac0e42](https://github.com/SSmale/Duux-Home-Assistant/commit/1ac0e42cac803ee58501ef6fcf4ca4c04db615d2))
+
+### Fixed
+
+* fixes the neo type ([#127](https://github.com/SSmale/Duux-Home-Assistant/issues/127)) ([2a663ac](https://github.com/SSmale/Duux-Home-Assistant/commit/2a663acc1eb397b6f6763bad575aae340857f668)), references [#126](https://github.com/SSmale/Duux-Home-Assistant/issues/126)
+* remove requests requirement so hassfest validation passes ([#144](https://github.com/SSmale/Duux-Home-Assistant/issues/144)) ([cf1a337](https://github.com/SSmale/Duux-Home-Assistant/commit/cf1a33763d99c915565ac3682c7ff0daa5bd4a10))
+
 ## [2.17.3](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.2...v2.17.3) (2026-12-10)
 
 * add ADR on keeping on release commits ([#147](https://github.com/SSmale/Duux-Home-Assistant/issues/147)) ([1352324](https://github.com/SSmale/Duux-Home-Assistant/commit/13523241e01a8b3ea63f17328833c13a6ac49377))
@@ -20,6 +37,19 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 
 * correctly classify Duux Neo as humidifier instead of air purifier ([#126](https://github.com/SSmale/Duux-Home-Assistant/issues/126)) ([fd83547](https://github.com/SSmale/Duux-Home-Assistant/commit/fd83547b79e9d104a94a5695b5666d2294cc7e29))
+
+## [2.18.0-pre-125.2](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.18.0-pre-125.1...v2.18.0-pre-125.2) (2026-12-08)
+
+* covers the flex swing and tilt switches ([7cbd9e0](https://github.com/SSmale/Duux-Home-Assistant/commit/7cbd9e002312dd5b9827a2b1730cf7edb1461c9e))
+* merge master into pre-125 ([fa19508](https://github.com/SSmale/Duux-Home-Assistant/commit/fa195085d0f63eb67732aeddbb6e282ced6093a9))
+* only ignore commits tagged [skip ci] or [ci skip] in commitlint ([#145](https://github.com/SSmale/Duux-Home-Assistant/issues/145)) ([7d3e0b2](https://github.com/SSmale/Duux-Home-Assistant/commit/7d3e0b27c8f6a45d6bcad239a0800390f25518ec))
+* **release:** 2.17.2 [skip ci] ([bea6629](https://github.com/SSmale/Duux-Home-Assistant/commit/bea6629e84cd00e70e1e80adfdc2a7556d95cb3f))
+
+### Fixed
+
+* remove requests requirement so hassfest validation passes ([#144](https://github.com/SSmale/Duux-Home-Assistant/issues/144)) ([cf1a337](https://github.com/SSmale/Duux-Home-Assistant/commit/cf1a33763d99c915565ac3682c7ff0daa5bd4a10))
+
+## [2.18.0-pre-125.1](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.1...v2.18.0-pre-125.1) (2026-07-19)
 
 ## [2.17.2](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.1...v2.17.2) (2026-12-08)
 
@@ -417,6 +447,7 @@ All notable changes to this project will be documented in this file.
 * [ ] Add sensor entities for power consumption
 * [ ] Local API support (if available)
 * [ ] Energy dashboard integration
+
 
 
 

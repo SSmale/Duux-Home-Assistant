@@ -6,6 +6,8 @@ from custom_components.duux import const
 from custom_components.duux.switch import (
     DuuxChildLockSwitch,
     DuuxCleaningModeSwitch,
+    DuuxFlexSwingSwitch,
+    DuuxFlexTiltSwitch,
     DuuxIonizerSwitch,
     DuuxLaundryModeSwitch,
     DuuxNightModeSwitch,
@@ -27,6 +29,8 @@ SWITCH_CASES = [
     (DuuxSleepModeSwitch, "sleep", "set_sleep_mode"),
     (DuuxCleaningModeSwitch, "dry", "set_cleaning_mode"),
     (DuuxLaundryModeSwitch, "laundr", "set_laundry_mode"),
+    (DuuxFlexSwingSwitch, "swing", "set_swing"),
+    (DuuxFlexTiltSwitch, "tilt", "set_tilt"),
 ]
 
 
@@ -70,6 +74,7 @@ async def test_turn_off_calls_correct_api_method(
     await entity.async_turn_off()
 
     getattr(mock_api, api_method).assert_called_once_with("AA:BB", False)
+    assert entity.is_on is False
 
 
 # ---------------------------------------------------------------------------
@@ -180,6 +185,9 @@ async def test_async_setup_entry_dispatches_expected_switches_per_device(
     ]
     # Beam Mini and Whisper Flex (plain) get no switches at all.
     assert "AA:00:00:00:00:06" not in by_device
-    assert "AA:00:00:00:00:08" not in by_device
+    assert sorted(by_device["AA:00:00:00:00:08"]) == [
+        "DuuxFlexSwingSwitch",
+        "DuuxFlexTiltSwitch",
+    ]
     # North (STID 42): night mode
     assert by_device["AA:00:00:00:00:13"] == ["DuuxNightModeSwitch"]
