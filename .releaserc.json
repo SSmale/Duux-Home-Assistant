@@ -68,7 +68,7 @@
     [
       "@semantic-release/exec",
       {
-        "prepareCmd": "node scripts/update-changelog.js \"${nextRelease.notes}\" && jq '.version=\"${nextRelease.version}\"' custom_components/duux/manifest.json > tmp.json && mv tmp.json custom_components/duux/manifest.json"
+        "prepareCmd": "node scripts/update-changelog.js \"${nextRelease.notes}\" && jq '.version=\"${nextRelease.version}\"' custom_components/duux/manifest.json > tmp.json && mv tmp.json custom_components/duux/manifest.json && (cd custom_components/duux && zip -r ../../duux.zip .)"
       }
     ],
     [
@@ -80,7 +80,17 @@
         ]
       }
     ],
-    "@semantic-release/github"
+    [
+      "@semantic-release/github",
+      {
+        "assets": [
+          {
+            "path": "duux.zip",
+            "label": "duux.zip"
+          }
+        ]
+      }
+    ]
   ],
   "tagFormat": "v${version}"
 }
