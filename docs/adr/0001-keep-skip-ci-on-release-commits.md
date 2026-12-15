@@ -5,9 +5,11 @@
 
 ## Context
 
-Releases are made by semantic-release (`.releaserc.json`). After each release it
+Releases are made by semantic-release (`release.config.js`). After each release it
 commits the version and changelog as `chore(release): <version> [skip ci]`.
-This includes prereleases, which are cut from `pre-*` branches.
+Only `master`/`main` commit back. Prereleases (`alpha`, `beta`, `pre-*`) get a
+tag and GitHub prerelease but commit nothing; the version is stamped only into
+the `duux.zip` release asset, so `pre-*` PRs do not conflict with master.
 
 Some merges to `master` did not trigger a release. We believe the cause is
 GitHub's default squash-merge message, which lists the commits on the branch.
