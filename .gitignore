@@ -51,3 +51,5 @@ bin
 api-sensors-response.json
 config/*
 !config/configuration.yaml
+duux.zip
+.release-build/
