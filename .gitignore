@@ -50,4 +50,6 @@ pyvenv.cfg
 bin
 api-sensors-response.json
 config/*
-!config/configuration.yamlduux.zip
+!config/configuration.yaml
+duux.zip
+.release-build/
