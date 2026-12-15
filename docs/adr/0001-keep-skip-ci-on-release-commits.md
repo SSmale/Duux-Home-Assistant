@@ -27,7 +27,7 @@ specific squash commit.)
   title and description" (or title only). Branch commits are then never
   copied in.
 - Before merging, check the squash dialog has no `[skip ci]` / `[ci skip]` line.
-- `commitlint.config.js` keeps ignoring commits tagged `[skip ci]` / `[ci skip]`
+- `commitlint.config.mjs` keeps ignoring commits tagged `[skip ci]` / `[ci skip]`
   so bot commits pass lint.
 
 ## Consequences
