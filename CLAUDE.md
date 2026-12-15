@@ -16,8 +16,8 @@ pytest -q
 
 - This repository is public. Never commit credentials, tokens, device IDs, MAC addresses or other personal data, including in fixtures.
 - Never push to `master`; only a human merges.
-- Commit messages are [Conventional Commits](https://www.conventionalcommits.org). semantic-release reads them to choose the version (`.releaserc.json`), so don't bump `manifest.json` or edit `CHANGELOG.md` by hand.
-- Pushing to `master`, `beta`, `alpha` or `pre-*` publishes a release (a prerelease for the last three).
+- Commit messages are [Conventional Commits](https://www.conventionalcommits.org). semantic-release reads them to choose the version (`release.config.js`), so don't bump `manifest.json` or edit `CHANGELOG.md` by hand.
+- Pushing to `master`, `beta`, `alpha` or `pre-*` publishes a release (a prerelease for the last three). Only `master`/`main` commit `CHANGELOG.md` and `manifest.json` back; prereleases stamp the version into `duux.zip` only.
 - Fork pull requests are retargeted to a `pre-<PR number>` branch (`.github/workflows/redirect-fork-pr.yml`).
 - Leave `[skip ci]` on release commits and keep it out of squash-merge messages: see `docs/adr/0001-keep-skip-ci-on-release-commits.md`.
 
