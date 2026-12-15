@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.17.2-pre-140.1](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.1...v2.17.2-pre-140.1) (2026-12-15)
+
+### Fixed
+
+* set min_temp to 5 for Duux Threesixty 2023 ([#140](https://github.com/SSmale/Duux-Home-Assistant/issues/140)) ([202ee77](https://github.com/SSmale/Duux-Home-Assistant/commit/202ee7717d4a3f1f5837b3fffa00873455c3381d))
+
 ## [2.17.1](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.0...v2.17.1) (2026-06-27)
 
 ## [2.17.1-pre-121.1](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.0...v2.17.1-pre-121.1) (2026-06-26)
@@ -392,6 +398,7 @@ All notable changes to this project will be documented in this file.
 * [ ] Add sensor entities for power consumption
 * [ ] Local API support (if available)
 * [ ] Energy dashboard integration
+
 
 
 
