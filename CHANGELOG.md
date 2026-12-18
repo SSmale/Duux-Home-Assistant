@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.17.4](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.3...v2.17.4) (2026-12-18)
+
+* add CLAUDE.md ([#148](https://github.com/SSmale/Duux-Home-Assistant/issues/148)) ([f4a9060](https://github.com/SSmale/Duux-Home-Assistant/commit/f4a9060a2bfc0df65ccde469c9efebb157f7df8b))
+* push release commit with deploy key ([#152](https://github.com/SSmale/Duux-Home-Assistant/issues/152)) ([fd83ed8](https://github.com/SSmale/Duux-Home-Assistant/commit/fd83ed87d91385382a0be2d5978a2b92b1f2abaa))
+* stop committing release files on prerelease branches ([#151](https://github.com/SSmale/Duux-Home-Assistant/issues/151)) ([557a253](https://github.com/SSmale/Duux-Home-Assistant/commit/557a25330fbd1b44296ecdd642f04652b0ecb5e9))
+* use commitlint.config.mjs and ignore promoted fork commits ([#154](https://github.com/SSmale/Duux-Home-Assistant/issues/154)) ([61a9348](https://github.com/SSmale/Duux-Home-Assistant/commit/61a9348df6450590d556cb6b75376988a3ec46b0))
+
+### Fixed
+
+* avoid ZeroDivisionError for fans without speeds and invalid connection type ([6b2758a](https://github.com/SSmale/Duux-Home-Assistant/commit/6b2758a29ea7d411a849ebcf86987b679c24fb1e))
+* avoid ZeroDivisionError for fans without speeds and invalid connection type ([#157](https://github.com/SSmale/Duux-Home-Assistant/issues/157)) ([60cf885](https://github.com/SSmale/Duux-Home-Assistant/commit/60cf88540d0afc5090189871131de41259fd7c5c)), closes [#143](https://github.com/SSmale/Duux-Home-Assistant/issues/143)
+
 ## [2.17.3](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.2...v2.17.3) (2026-12-10)
 
 * add ADR on keeping on release commits ([#147](https://github.com/SSmale/Duux-Home-Assistant/issues/147)) ([1352324](https://github.com/SSmale/Duux-Home-Assistant/commit/13523241e01a8b3ea63f17328833c13a6ac49377))
@@ -417,6 +429,7 @@ All notable changes to this project will be documented in this file.
 * [ ] Add sensor entities for power consumption
 * [ ] Local API support (if available)
 * [ ] Energy dashboard integration
+
 
 
 
