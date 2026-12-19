@@ -55,11 +55,15 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
             entities.append(DuuxIonizerSwitch(coordinator, api, device))
 
         # Bora has sleep (similar to night), cleaning, laundry & child lock..
-        elif sensor_type_id in (DUUX_STID_BORA_2024, DUUX_STID_BORA):
+        elif sensor_type_id == DUUX_STID_BORA_2024:
             entities.append(DuuxChildLockSwitch(coordinator, api, device))
             entities.append(DuuxSleepModeSwitch(coordinator, api, device))
             entities.append(DuuxCleaningModeSwitch(coordinator, api, device))
             entities.append(DuuxLaundryModeSwitch(coordinator, api, device))
+        # Original Bora: only child lock is confirmed; sleep, night and laundry
+        # are reported as null by the device, so they are not exposed.
+        elif sensor_type_id == DUUX_STID_BORA:
+            entities.append(DuuxChildLockSwitch(coordinator, api, device))
         # Neo humidifier
         elif sensor_type_id == DUUX_STID_NEO:
             entities.append(DuuxNightModeSwitch(coordinator, api, device))
