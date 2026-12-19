@@ -183,3 +183,33 @@ async def test_async_setup_entry_dispatches_expected_switches_per_device(
     assert "AA:00:00:00:00:08" not in by_device
     # North (STID 42): night mode
     assert by_device["AA:00:00:00:00:13"] == ["DuuxNightModeSwitch"]
+
+async def test_original_bora_gets_only_child_lock_switch(fake_hass, make_coordinator):
+    """Original Bora (STID 52) reports laundr/night/sleep as null: only child lock is confirmed."""
+    device = {
+        "id": 900,
+        "deviceId": "AA:00:00:00:00:52",
+        "displayName": "Bora",
+        "sensorTypeId": const.DUUX_STID_BORA,
+        "sensorType": {"name": "Bora"},
+    }
+    full_data = {
+        "power": 1,
+        "lock": 0,
+        "laundr": None,
+        "night": None,
+        "sleep": None,
+        "mode": 0,
+        "fan": 1,
+    }
+    entry = type("Entry", (), {"entry_id": "entry_1"})()
+    fake_hass.data[const.DOMAIN] = {
+        "entry_1": {
+            "api": object(),
+            "coordinators": {device["deviceId"]: make_coordinator(full_data)},
+            "devices": [device],
+        }
+    }
+    added = []
+    await async_setup_entry(fake_hass, entry, added.append)
+    assert [type(e).__name__ for e in added[0]] == ["DuuxChildLockSwitch"]
