@@ -15,5 +15,5 @@ def test_readme_device_list_is_current():
 
 
 def test_build_list_groups_devices_by_category():
-    text = "## Supported Devices\n\n### Fans\n\n#### Duux A\n\n### All Devices\n\n#### Duux Z\n\n## Next\n"
+    text = "\n## Supported Devices\n\n### Fans\n\n#### Duux A\n\n### All Devices\n\n#### Duux Z\n\n## Next\n"
     assert device_list.build_list(text) == "- Fans\n  - A"
