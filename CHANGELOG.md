@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.17.5](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.4...v2.17.5) (2026-12-19)
+
+### Fixed
+
+* use native temperature properties in climate entity ([#160](https://github.com/SSmale/Duux-Home-Assistant/issues/160)) ([0b20fbc](https://github.com/SSmale/Duux-Home-Assistant/commit/0b20fbc1659023c051be70f8a8547078ca48d4e6)), closes [#159](https://github.com/SSmale/Duux-Home-Assistant/issues/159)
+* use native temperature properties on climate entities ([022de80](https://github.com/SSmale/Duux-Home-Assistant/commit/022de80b133f241433f2526b6fe929d936de2b56))
+
 ## [2.17.4](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.3...v2.17.4) (2026-12-18)
 
 * add CLAUDE.md ([#148](https://github.com/SSmale/Duux-Home-Assistant/issues/148)) ([f4a9060](https://github.com/SSmale/Duux-Home-Assistant/commit/f4a9060a2bfc0df65ccde469c9efebb157f7df8b))
@@ -429,6 +436,7 @@ All notable changes to this project will be documented in this file.
 * [ ] Add sensor entities for power consumption
 * [ ] Local API support (if available)
 * [ ] Energy dashboard integration
+
 
 
 
