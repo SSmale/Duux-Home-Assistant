@@ -89,6 +89,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             *DUUX_DTID_OTHER_HEATER,
             *DUUX_DTID_FAN,
         ]:
+            # Query params (except template/title) must match the field ids in
+            # .github/ISSUE_TEMPLATE/device_not_supported.yaml; tests/test_issue_template_sync.py enforces it.
             ir.async_create_issue(
                 hass,
                 DOMAIN,
