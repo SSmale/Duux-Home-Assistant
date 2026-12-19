@@ -17,3 +17,22 @@ def test_readme_device_list_is_current():
 def test_build_list_groups_devices_by_category():
     text = "\n## Supported Devices\n\n### Fans\n\n#### Duux A\n\n### All Devices\n\n#### Duux Z\n\n## Next\n"
     assert device_list.build_list(text) == "- Fans\n  - A"
+
+
+def test_main_rewrites_stale_block_and_check_detects_it(tmp_path, monkeypatch):
+    readme = tmp_path / "README.md"
+    readme.write_text(
+        f"\n## Supported Devices\n\n{device_list.START}\nstale\n{device_list.END}\n\n"
+        "### Fans\n\n#### Duux A\n"
+    )
+    monkeypatch.setattr(device_list, "README", readme)
+
+    monkeypatch.setattr("sys.argv", ["device_list.py", "--check"])
+    assert device_list.main() == 1
+
+    monkeypatch.setattr("sys.argv", ["device_list.py"])
+    assert device_list.main() == 0
+    assert "- Fans\n  - A" in readme.read_text()
+
+    monkeypatch.setattr("sys.argv", ["device_list.py", "--check"])
+    assert device_list.main() == 0
