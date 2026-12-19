@@ -1,0 +1,37 @@
+name: Open PR for pre- branches
+
+on:
+  push:
+    branches:
+      - "pre-*"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  open-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open a PR against master if none exists
+        env:
+          # Default token: PRs it opens do not trigger other workflows.
+          # See docs/auto-pr-pre-branches.md for the PAT / GitHub App upgrade path.
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          existing=$(gh pr list --head "$BRANCH" --state open --json number --jq 'length')
+          if [ "$existing" != "0" ]; then
+            echo "A PR for $BRANCH is already open, skipping."
+            exit 0
+          fi
+          # Fork PR redirects create pre-<N> at master's tip: nothing to open yet.
+          ahead=$(gh api "repos/$GH_REPO/compare/master...$BRANCH" --jq '.ahead_by')
+          if [ "$ahead" = "0" ]; then
+            echo "$BRANCH has no commits ahead of master, skipping."
+            exit 0
+          fi
+          gh pr create --base master --head "$BRANCH" \
+            --title "Pre-release: $BRANCH" \
+            --body "Opened automatically for pushes to \`$BRANCH\`."
