@@ -13,11 +13,17 @@ jobs:
   open-pr:
     runs-on: ubuntu-latest
     steps:
+      # App token (not GITHUB_TOKEN), so CI runs on the PR it opens.
+      - name: Create PR bot token
+        id: app-token
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.PR_BOT_APP_ID }}
+          private-key: ${{ secrets.PR_BOT_PRIVATE_KEY }}
+
       - name: Open a PR against master if none exists
         env:
-          # Default token: PRs it opens do not trigger other workflows.
-          # See docs/auto-pr-pre-branches.md for the PAT / GitHub App upgrade path.
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           GH_REPO: ${{ github.repository }}
           BRANCH: ${{ github.ref_name }}
         run: |
