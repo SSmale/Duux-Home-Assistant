@@ -5,12 +5,12 @@ A Home Assistant custom integration (`custom_components/duux`) for Duux devices,
 ## Run and test
 
 ```bash
-python3.12 -m venv .venv && . .venv/bin/activate
+python3.14 -m venv .venv && . .venv/bin/activate
 pip install -r tests/requirements.txt
 pytest -q
 ```
 
-**`pytest -q` must pass.** CI runs it with coverage on Python 3.12, and also runs HACS, hassfest and commit lint.
+**`pytest -q` must pass.** CI runs it with coverage on Python 3.14, and also runs HACS, hassfest and commit lint.
 
 ## Rules
 
