@@ -1,5 +1,7 @@
 """Unit tests for custom_components.duux.fan."""
 
+from homeassistant.components.fan import FanEntityFeature
+
 from custom_components.duux import const
 from custom_components.duux.fan import (
     DuuxAirPurifierFan,
@@ -348,6 +350,22 @@ def test_fan_autodiscovery_with_no_traits_has_no_speeds_or_presets(
     assert entity._speed_range == []
     assert entity._attr_preset_modes is None
     assert entity.percentage is None
+
+
+def test_fan_autodiscovery_without_speeds_never_has_zero_speed_count(
+    make_coordinator, mock_api
+):
+    device = {
+        "id": 1,
+        "deviceId": "AA:BB",
+        "displayName": "Neo",
+        "sensorType": {"name": "Neo", "Traits": []},
+    }
+    entity = DuuxFanAutoDiscovery(make_coordinator({"power": 1}), mock_api, device)
+
+    assert entity.speed_count >= 1
+    assert entity.percentage_step == 100
+    assert not entity.supported_features & FanEntityFeature.SET_SPEED
 
 
 def test_fan_autodiscovery_parses_traits_for_speeds_and_modes(

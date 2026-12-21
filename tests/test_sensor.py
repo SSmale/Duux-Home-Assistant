@@ -1,5 +1,7 @@
 """Unit tests for custom_components.duux.sensor."""
 
+import pytest
+
 from custom_components.duux import const
 from custom_components.duux.sensor import (
     DuuxAirQualitySensor,
@@ -132,6 +134,16 @@ def test_connection_type_sensor_normalises_to_lowercase(
     entity = DuuxConnectionTypeSensor(coordinator, mock_api, device)
 
     assert entity.native_value == "mqtt"
+
+
+@pytest.mark.parametrize("raw", ["", "bluetooth", 5])
+def test_connection_type_sensor_none_for_unknown_value(raw, make_coordinator, mock_api):
+    device = {"id": 1, "deviceId": "AA:BB", "displayName": "Neo"}
+    entity = DuuxConnectionTypeSensor(
+        make_coordinator({"connectionType": raw}), mock_api, device
+    )
+
+    assert entity.native_value is None
 
 
 def test_connection_type_sensor_none_when_missing(make_coordinator, mock_api):

@@ -358,7 +358,12 @@ class DuuxFanAutoDiscovery(DuuxFan):
         self._speed_range = (
             list(range(min(numeric), max(numeric) + 1)) if numeric else []
         )
-        self._attr_speed_count = len(self._speed_range)
+        if self._speed_range:
+            self._attr_speed_count = len(self._speed_range)
+        else:
+            # No speed info: HA divides by speed_count, so 0 would crash.
+            self._attr_speed_count = 1
+            self._attr_supported_features &= ~FanEntityFeature.SET_SPEED
 
         # Preset modes come from the Modes trait, not speeds
         self._attr_preset_modes = [p["name"] for p in self._mode_presets] or None
