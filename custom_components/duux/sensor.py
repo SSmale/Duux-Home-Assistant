@@ -324,7 +324,10 @@ class DuuxConnectionTypeSensor(DuuxSensor):
     def native_value(self):
         """Return the connection type, normalised to match the declared options."""
         value = (self.coordinator.data or {}).get(self.entity_description.key)
-        return value.lower() if isinstance(value, str) else None
+        if not isinstance(value, str):
+            return None
+        value = value.lower()
+        return value if value in self.entity_description.options else None
 
 
 class DuuxBora2024TimeRemainingSensor(DuuxTimeRemainingSensor):

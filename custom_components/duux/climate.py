@@ -133,7 +133,7 @@ class DuuxClimate(CoordinatorEntity, ClimateEntity):
         self._attr_max_temp = 30
         self._attr_target_temperature_step = 1
 
-        self._attr_temperature_unit = UnitOfTemperature.CELSIUS
+        self._attr_native_temperature_unit = UnitOfTemperature.CELSIUS
         self._attr_hvac_modes = [HVACMode.OFF, HVACMode.HEAT]
         self._attr_supported_features = (
             ClimateEntityFeature.TARGET_TEMPERATURE
@@ -153,12 +153,12 @@ class DuuxClimate(CoordinatorEntity, ClimateEntity):
         }
 
     @property
-    def current_temperature(self):
+    def native_current_temperature(self):
         """Return the current temperature."""
         return (self.coordinator.data or {}).get("temp")
 
     @property
-    def target_temperature(self):
+    def native_target_temperature(self):
         """Return the temperature we try to reach."""
         return (self.coordinator.data or {}).get("sp")
 

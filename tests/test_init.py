@@ -147,6 +147,41 @@ async def test_async_setup_entry_warns_on_unrecognised_device(fake_hass):
     assert fake_hass.data[const.DOMAIN][entry.entry_id]["coordinators"] == {}
 
 
+async def test_async_setup_entry_loads_unrecognised_device_with_supported_google_type(
+    fake_hass,
+):
+    """An unknown device whose google type is supported is warned about but loaded."""
+    entry = FakeConfigEntry(data={"email": "x@example.com", "password": "y"})
+    last_word = const.DUUX_SUPPORTED_TYPES[0]
+    device = {
+        "id": 998,
+        "deviceId": "AA:UNKNOWN2",
+        "displayName": "Mystery Device",
+        "sensorTypeId": 9998,
+        "online": True,
+        "connectionType": "mqtt",
+        "sensorType": {
+            "type": 9998,
+            "name": "Mystery",
+            "googleDeviceType": f"action.devices.types.{last_word}",
+        },
+    }
+
+    with (
+        patch("custom_components.duux.DuuxAPI.login", return_value=True),
+        patch("custom_components.duux.DuuxAPI.get_devices", return_value=[device]),
+        patch(
+            "custom_components.duux.DuuxDataUpdateCoordinator",
+            FakeCoordinatorForSetup,
+        ),
+        patch("custom_components.duux.ir.async_create_issue"),
+    ):
+        result = await async_setup_entry(fake_hass, entry)
+
+    assert result is True
+    assert len(fake_hass.data[const.DOMAIN][entry.entry_id]["coordinators"]) == 1
+
+
 async def test_async_setup_entry_warns_on_non_mqtt_device(fake_hass, device_by_stid):
     entry = FakeConfigEntry(data={"email": "x@example.com", "password": "y"})
     device = device_by_stid(50)  # Edge Heater V2 fixture
