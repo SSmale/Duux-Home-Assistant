@@ -36,6 +36,7 @@ A Home Assistant integration for Duux products, allowing you to control your dev
   - Bright 2
 - 💧 Dehumidifiers & Humidifiers
   - Bora Dehumidifier (2024)
+  - Bora Dehumidifier (original)
   - Beam Mini Humidifier
   - Neo Humidifier
 <!-- device-list:end -->
@@ -150,6 +151,11 @@ A Home Assistant integration for Duux products, allowing you to control your dev
 - 🌙 **Sleep Mode**: Dim the lights and silence the beep
 - 💧 **Humidity Sensor**: Track current humidity levels
 - ⏲️ **Timer**: Set a shutdown timer (0–24 hours) with time-remaining sensor
+
+#### Duux Bora Dehumidifier (original)
+
+- 💧 **Humidity Control**, ✌️ **Drying Modes**, 🍃 **Two Fan Speeds**, 💧 **Humidity Sensor** and ⏲️ **Timer**, as for the 2024 model
+- 🔒 **Child Lock** and 🧹 **Cleaning Mode** switches; sleep and laundry are not reported by this model
 
 #### Duux Beam Mini Humidifier
 

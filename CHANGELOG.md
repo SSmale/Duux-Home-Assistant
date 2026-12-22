@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.17.7](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.6...v2.17.7) (2026-12-22)
+
+* regenerate README device list for original Bora ([a028c47](https://github.com/SSmale/Duux-Home-Assistant/commit/a028c47dcf78bb401d161888e5937866e12c7c67))
+
+### Fixed
+
+* only expose child lock switch on original Bora ([57817d3](https://github.com/SSmale/Duux-Home-Assistant/commit/57817d3d82896f5ac26c0423976946283693f365))
+* only expose child lock switch on original Bora ([#163](https://github.com/SSmale/Duux-Home-Assistant/issues/163)) ([2e3352b](https://github.com/SSmale/Duux-Home-Assistant/commit/2e3352b0d45941725565bf49f3cb2d7d7c1abe7b)), closes [#162](https://github.com/SSmale/Duux-Home-Assistant/issues/162), references [#162](https://github.com/SSmale/Duux-Home-Assistant/issues/162)
+* restore cleaning mode switch on original Bora ([69da856](https://github.com/SSmale/Duux-Home-Assistant/commit/69da85694b23f4c880bab99c6bb12bf814a64e6f))
+* restore cleaning mode switch on original Bora ([#166](https://github.com/SSmale/Duux-Home-Assistant/issues/166)) ([8ecfdfc](https://github.com/SSmale/Duux-Home-Assistant/commit/8ecfdfc29e2b4b37ca7b452b34649e958671a6cf)), references [#163](https://github.com/SSmale/Duux-Home-Assistant/issues/163)
+
 ## [2.17.6](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.5...v2.17.6) (2026-12-21)
 
 * cover device list script and unrecognised-device load path ([f6d4095](https://github.com/SSmale/Duux-Home-Assistant/commit/f6d409512e00ab5ccec670845da5e4bebb313bde))
@@ -451,6 +462,7 @@ All notable changes to this project will be documented in this file.
 * [ ] Add sensor entities for power consumption
 * [ ] Local API support (if available)
 * [ ] Energy dashboard integration
+
 
 
 
