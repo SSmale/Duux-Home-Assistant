@@ -238,3 +238,11 @@ def test_convenience_setters_build_expected_command(
 
     assert result is True
     assert api.session.post.call_args.kwargs["json"] == {"command": expected_command}
+
+
+@pytest.mark.parametrize("requested,sent", [(0, 1), (3, 3), (9, 4)])
+def test_set_north_mode_clamps_and_sends_command(api, requested, sent):
+    api.send_command = MagicMock(return_value=True)
+
+    assert api.set_north_mode("AA:BB", requested) is True
+    api.send_command.assert_called_once_with("AA:BB", f"tune set mode {sent}")

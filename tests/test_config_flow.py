@@ -23,9 +23,7 @@ async def test_async_step_user_valid_credentials_creates_entry(fake_hass):
     flow = DuuxConfigFlow()
     flow.hass = fake_hass
 
-    with patch(
-        "custom_components.duux.config_flow.DuuxAPI.login", return_value=True
-    ):
+    with patch("custom_components.duux.config_flow.DuuxAPI.login", return_value=True):
         result = await flow.async_step_user(
             user_input={CONF_EMAIL: "user@example.com", CONF_PASSWORD: "hunter2"}
         )
@@ -42,9 +40,7 @@ async def test_async_step_user_invalid_credentials_shows_error(fake_hass):
     flow = DuuxConfigFlow()
     flow.hass = fake_hass
 
-    with patch(
-        "custom_components.duux.config_flow.DuuxAPI.login", return_value=False
-    ):
+    with patch("custom_components.duux.config_flow.DuuxAPI.login", return_value=False):
         result = await flow.async_step_user(
             user_input={CONF_EMAIL: "user@example.com", CONF_PASSWORD: "wrong"}
         )

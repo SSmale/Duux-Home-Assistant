@@ -4,7 +4,9 @@ import importlib.util
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location("device_list", ROOT / "scripts" / "device_list.py")
+_spec = importlib.util.spec_from_file_location(
+    "device_list", ROOT / "scripts" / "device_list.py"
+)
 device_list = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(device_list)
 
