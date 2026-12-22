@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.18.0](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.8...v2.18.0) (2026-12-22)
+
+### Added
+
+* swing and tilt switches for the Whisper Flex ([02e08b8](https://github.com/SSmale/Duux-Home-Assistant/commit/02e08b8d606cb6e8bb7c1ccff797ce433c678faa)), references [#125](https://github.com/SSmale/Duux-Home-Assistant/issues/125)
+* swing and tilt switches for the Whisper Flex ([#168](https://github.com/SSmale/Duux-Home-Assistant/issues/168)) ([4103cdc](https://github.com/SSmale/Duux-Home-Assistant/commit/4103cdc4ebee2766136be97144751f794c4be852)), references [#125](https://github.com/SSmale/Duux-Home-Assistant/issues/125)
+
 ## [2.17.8](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.7...v2.17.8) (2026-12-22)
 
 * label issues from templates and add a PR template ([1bf8924](https://github.com/SSmale/Duux-Home-Assistant/commit/1bf8924319e814e969bb97298be86b3b30137623))
@@ -473,6 +480,7 @@ All notable changes to this project will be documented in this file.
 * [ ] Add sensor entities for power consumption
 * [ ] Local API support (if available)
 * [ ] Energy dashboard integration
+
 
 
 
