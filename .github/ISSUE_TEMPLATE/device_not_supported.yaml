@@ -4,7 +4,10 @@
 name: Device Not Supported
 description: This is to submit details of a device not being supported.
 title: 'Add support for'
-labels: User Reported
+labels:
+  - device-support
+  - User Reported
+  - needs-triage
 body:
   - id: device_name
     type: input
