@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.17.8](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.7...v2.17.8) (2026-12-22)
+
+* label issues from templates and add a PR template ([1bf8924](https://github.com/SSmale/Duux-Home-Assistant/commit/1bf8924319e814e969bb97298be86b3b30137623))
+* label issues from templates and add a PR template ([#167](https://github.com/SSmale/Duux-Home-Assistant/issues/167)) ([e2d0d58](https://github.com/SSmale/Duux-Home-Assistant/commit/e2d0d580dd93e0a893614530325bc428e0798893))
+* **release:** 2.17.2-pre-140.1 [skip ci] ([131fabc](https://github.com/SSmale/Duux-Home-Assistant/commit/131fabcd02c8a3e97cb235815d7fff9455748542))
+* removes request requirement ([9db164d](https://github.com/SSmale/Duux-Home-Assistant/commit/9db164db274817378b4cca3407091f5720861b17))
+
+### Fixed
+
+* set min_temp to 5 for Duux Threesixty 2023 ([#140](https://github.com/SSmale/Duux-Home-Assistant/issues/140)) ([202ee77](https://github.com/SSmale/Duux-Home-Assistant/commit/202ee7717d4a3f1f5837b3fffa00873455c3381d))
+
 ## [2.17.7](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.6...v2.17.7) (2026-12-22)
 
 * regenerate README device list for original Bora ([a028c47](https://github.com/SSmale/Duux-Home-Assistant/commit/a028c47dcf78bb401d161888e5937866e12c7c67))
@@ -462,6 +473,7 @@ All notable changes to this project will be documented in this file.
 * [ ] Add sensor entities for power consumption
 * [ ] Local API support (if available)
 * [ ] Energy dashboard integration
+
 
 
 
