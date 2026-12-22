@@ -322,6 +322,10 @@ async def test_async_setup_entry_dispatches_expected_selects_per_device(
         "DuuxHorizontalSwingSelect",
         "DuuxVerticalTiltSelect",
     ]
+    # Whisper Flex (STID 36): swing/tilt are switches, so no swing or tilt select.
+    assert not {"DuuxHorizontalSwingSelect", "DuuxVerticalTiltSelect"} & set(
+        by_device.get("AA:00:00:00:00:08", [])
+    )
     # Whisper Flex Elevate (STID 70): oscillation is handled by the fan entity
     # (FanEntityFeature.OSCILLATE), so it must NOT get a DuuxHorizontalOscillationSelect
     # even though horosc is present in its coordinator data.
