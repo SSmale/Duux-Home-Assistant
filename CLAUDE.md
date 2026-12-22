@@ -10,7 +10,13 @@ pip install -r tests/requirements.txt
 pytest -q
 ```
 
-**`pytest -q` must pass.** CI runs it with coverage on Python 3.14, and also runs HACS, hassfest and commit lint.
+Lint and format with ruff (config in `pyproject.toml`, also run by pre-commit and the Lint CI job):
+
+```bash
+ruff check --fix . && ruff format .
+```
+
+**`pytest -q` and `ruff check .` must pass.** CI runs it with coverage on Python 3.14, and also runs HACS, hassfest and commit lint.
 
 ## Rules
 

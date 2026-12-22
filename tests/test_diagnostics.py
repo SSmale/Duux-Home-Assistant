@@ -3,9 +3,9 @@
 from unittest.mock import MagicMock
 
 import pytest
+from homeassistant.helpers.update_coordinator import UpdateFailed
 
 from custom_components.duux import const, diagnostics
-from homeassistant.helpers.update_coordinator import UpdateFailed
 
 
 async def test_diagnostics_redacts_sensitive_fields(fake_hass, devices_fixture):

@@ -35,7 +35,7 @@ if REPO_ROOT not in sys.path:
 def _devices_payload():
     """Load fixtures/devices.json once per test session."""
     path = os.path.join(REPO_ROOT, "fixtures", "devices.json")
-    with open(path, "r", encoding="utf-8") as fh:
+    with open(path, encoding="utf-8") as fh:
         return json.load(fh)
 
 

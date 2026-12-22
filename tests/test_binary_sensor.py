@@ -7,7 +7,6 @@ from custom_components.duux.binary_sensor import (
     async_setup_entry,
 )
 
-
 # ---------------------------------------------------------------------------
 # DuuxErrorSensor (binary "problem" sensor)
 # ---------------------------------------------------------------------------

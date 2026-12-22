@@ -13,11 +13,11 @@ from custom_components.duux.const import (
     DUUX_STID_EDGEHEATER_2000,
     DUUX_STID_EDGEHEATER_2023_V1,
     DUUX_STID_EDGEHEATER_V2,
+    DUUX_STID_NEO,
+    DUUX_STID_NORTH,
     DUUX_STID_WHISPER_FLEX,
     DUUX_STID_WHISPER_FLEX_2,
     DUUX_STID_WHISPER_FLEX_ELIVATE,
-    DUUX_STID_NEO,
-    DUUX_STID_NORTH,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -375,10 +375,7 @@ class DuuxIonizerSwitch(DuuxSwitch):
         speed = data.get("speed")
         sensor_type_id = self._device.get("sensorTypeId")
 
-        if sensor_type_id == DUUX_STID_BRIGHT_2 and speed == 1:
-            return False
-
-        return True
+        return not (sensor_type_id == DUUX_STID_BRIGHT_2 and speed == 1)
 
     async def async_turn_on(self, **kwargs):
         """Turn on ionizer."""

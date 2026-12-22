@@ -51,4 +51,6 @@ def test_every_prefilled_param_is_a_template_field():
 def test_every_template_field_is_prefilled_except_free_text():
     # help_test is a checkbox the reporter fills in themselves.
     unfilled = _template_field_ids() - _prefilled_params() - {"help_test"}
-    assert not unfilled, f"issue template fields the repair link never fills: {unfilled}"
+    assert not unfilled, (
+        f"issue template fields the repair link never fills: {unfilled}"
+    )
