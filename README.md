@@ -36,6 +36,7 @@ A Home Assistant integration for Duux products, allowing you to control your dev
   - Bright 2
 - 💧 Dehumidifiers & Humidifiers
   - Bora Dehumidifier (2024)
+  - Bora Dehumidifier (original)
   - Beam Mini Humidifier
   - Neo Humidifier
 <!-- device-list:end -->
