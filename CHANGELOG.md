@@ -2,11 +2,75 @@
 
 All notable changes to this project will be documented in this file.
 
-## [2.17.2-pre-140.1](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.1...v2.17.2-pre-140.1) (2026-12-15)
+## [2.17.7](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.6...v2.17.7) (2026-12-22)
+
+* regenerate README device list for original Bora ([a028c47](https://github.com/SSmale/Duux-Home-Assistant/commit/a028c47dcf78bb401d161888e5937866e12c7c67))
 
 ### Fixed
 
-* set min_temp to 5 for Duux Threesixty 2023 ([#140](https://github.com/SSmale/Duux-Home-Assistant/issues/140)) ([202ee77](https://github.com/SSmale/Duux-Home-Assistant/commit/202ee7717d4a3f1f5837b3fffa00873455c3381d))
+* only expose child lock switch on original Bora ([57817d3](https://github.com/SSmale/Duux-Home-Assistant/commit/57817d3d82896f5ac26c0423976946283693f365))
+* only expose child lock switch on original Bora ([#163](https://github.com/SSmale/Duux-Home-Assistant/issues/163)) ([2e3352b](https://github.com/SSmale/Duux-Home-Assistant/commit/2e3352b0d45941725565bf49f3cb2d7d7c1abe7b)), closes [#162](https://github.com/SSmale/Duux-Home-Assistant/issues/162), references [#162](https://github.com/SSmale/Duux-Home-Assistant/issues/162)
+* restore cleaning mode switch on original Bora ([69da856](https://github.com/SSmale/Duux-Home-Assistant/commit/69da85694b23f4c880bab99c6bb12bf814a64e6f))
+* restore cleaning mode switch on original Bora ([#166](https://github.com/SSmale/Duux-Home-Assistant/issues/166)) ([8ecfdfc](https://github.com/SSmale/Duux-Home-Assistant/commit/8ecfdfc29e2b4b37ca7b452b34649e958671a6cf)), references [#163](https://github.com/SSmale/Duux-Home-Assistant/issues/163)
+
+## [2.17.6](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.5...v2.17.6) (2026-12-21)
+
+* cover device list script and unrecognised-device load path ([f6d4095](https://github.com/SSmale/Duux-Home-Assistant/commit/f6d409512e00ab5ccec670845da5e4bebb313bde))
+* drop unused info.md and generate README device list ([cd2d13d](https://github.com/SSmale/Duux-Home-Assistant/commit/cd2d13d39d005ef9c943d8cd39495cbd61899c7e))
+* drop unused info.md and generate README device list ([#165](https://github.com/SSmale/Duux-Home-Assistant/issues/165)) ([0f6fb71](https://github.com/SSmale/Duux-Home-Assistant/commit/0f6fb71dd060ecdb449a094ebf9f093320d146fb)), references [#164](https://github.com/SSmale/Duux-Home-Assistant/issues/164)
+* exclude script entry point from coverage ([a17a7fb](https://github.com/SSmale/Duux-Home-Assistant/commit/a17a7fbc159c4d114ecd3cc32ab7150b24062b70))
+* fix device list test input ([9b34d51](https://github.com/SSmale/Duux-Home-Assistant/commit/9b34d517f81a63cf0b19f25c7588027c1de7ab85))
+* keep device-not-supported issue template in sync with repair link ([3497ade](https://github.com/SSmale/Duux-Home-Assistant/commit/3497aded111ad8e22dd413d9b2d8a8a7621835ff))
+* keep device-not-supported issue template in sync with repair link ([#164](https://github.com/SSmale/Duux-Home-Assistant/issues/164)) ([215eb6c](https://github.com/SSmale/Duux-Home-Assistant/commit/215eb6c323972d910f0e374400c2ca9105221cb9))
+
+### Fixed
+
+* require Home Assistant 2026.11 for native climate temperature ([e5b3bad](https://github.com/SSmale/Duux-Home-Assistant/commit/e5b3badd0db8e7136d0b54563eadaba829225172))
+* require Home Assistant 2026.11 for native climate temperature ([#161](https://github.com/SSmale/Duux-Home-Assistant/issues/161)) ([d1f1201](https://github.com/SSmale/Duux-Home-Assistant/commit/d1f1201d26627287c821c2ca2b1197ebf169d758))
+
+## [2.17.5](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.4...v2.17.5) (2026-12-19)
+
+### Fixed
+
+* use native temperature properties in climate entity ([#160](https://github.com/SSmale/Duux-Home-Assistant/issues/160)) ([0b20fbc](https://github.com/SSmale/Duux-Home-Assistant/commit/0b20fbc1659023c051be70f8a8547078ca48d4e6)), closes [#159](https://github.com/SSmale/Duux-Home-Assistant/issues/159)
+* use native temperature properties on climate entities ([022de80](https://github.com/SSmale/Duux-Home-Assistant/commit/022de80b133f241433f2526b6fe929d936de2b56))
+
+## [2.17.4](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.3...v2.17.4) (2026-12-18)
+
+* add CLAUDE.md ([#148](https://github.com/SSmale/Duux-Home-Assistant/issues/148)) ([f4a9060](https://github.com/SSmale/Duux-Home-Assistant/commit/f4a9060a2bfc0df65ccde469c9efebb157f7df8b))
+* push release commit with deploy key ([#152](https://github.com/SSmale/Duux-Home-Assistant/issues/152)) ([fd83ed8](https://github.com/SSmale/Duux-Home-Assistant/commit/fd83ed87d91385382a0be2d5978a2b92b1f2abaa))
+* stop committing release files on prerelease branches ([#151](https://github.com/SSmale/Duux-Home-Assistant/issues/151)) ([557a253](https://github.com/SSmale/Duux-Home-Assistant/commit/557a25330fbd1b44296ecdd642f04652b0ecb5e9))
+* use commitlint.config.mjs and ignore promoted fork commits ([#154](https://github.com/SSmale/Duux-Home-Assistant/issues/154)) ([61a9348](https://github.com/SSmale/Duux-Home-Assistant/commit/61a9348df6450590d556cb6b75376988a3ec46b0))
+
+### Fixed
+
+* avoid ZeroDivisionError for fans without speeds and invalid connection type ([6b2758a](https://github.com/SSmale/Duux-Home-Assistant/commit/6b2758a29ea7d411a849ebcf86987b679c24fb1e))
+* avoid ZeroDivisionError for fans without speeds and invalid connection type ([#157](https://github.com/SSmale/Duux-Home-Assistant/issues/157)) ([60cf885](https://github.com/SSmale/Duux-Home-Assistant/commit/60cf88540d0afc5090189871131de41259fd7c5c)), closes [#143](https://github.com/SSmale/Duux-Home-Assistant/issues/143)
+
+## [2.17.3](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.2...v2.17.3) (2026-12-10)
+
+* add ADR on keeping on release commits ([#147](https://github.com/SSmale/Duux-Home-Assistant/issues/147)) ([1352324](https://github.com/SSmale/Duux-Home-Assistant/commit/13523241e01a8b3ea63f17328833c13a6ac49377))
+* only ignore commits tagged [skip ci] or [ci skip] in commitlint ([#145](https://github.com/SSmale/Duux-Home-Assistant/issues/145)) ([7d3e0b2](https://github.com/SSmale/Duux-Home-Assistant/commit/7d3e0b27c8f6a45d6bcad239a0800390f25518ec))
+
+### Fixed
+
+* fixes the neo type ([#127](https://github.com/SSmale/Duux-Home-Assistant/issues/127)) ([2a663ac](https://github.com/SSmale/Duux-Home-Assistant/commit/2a663acc1eb397b6f6763bad575aae340857f668)), references [#126](https://github.com/SSmale/Duux-Home-Assistant/issues/126)
+
+## [2.17.3-pre-126.1](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.2...v2.17.3-pre-126.1) (2026-12-08)
+
+* merge master into pre-126 ([47a6cf7](https://github.com/SSmale/Duux-Home-Assistant/commit/47a6cf7b6b98e651eaae4a42730d0ba1e2a25613))
+* only ignore commits tagged [skip ci] or [ci skip] in commitlint ([#145](https://github.com/SSmale/Duux-Home-Assistant/issues/145)) ([7d3e0b2](https://github.com/SSmale/Duux-Home-Assistant/commit/7d3e0b27c8f6a45d6bcad239a0800390f25518ec))
+* **release:** 2.17.2-pre-126.1 [skip ci] ([9321ea7](https://github.com/SSmale/Duux-Home-Assistant/commit/9321ea76c24a8bec2224a789e6ef34ec2f271c5e))
+
+### Fixed
+
+* correctly classify Duux Neo as humidifier instead of air purifier ([#126](https://github.com/SSmale/Duux-Home-Assistant/issues/126)) ([fd83547](https://github.com/SSmale/Duux-Home-Assistant/commit/fd83547b79e9d104a94a5695b5666d2294cc7e29))
+
+## [2.17.2](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.1...v2.17.2) (2026-12-08)
+
+### Fixed
+
+* remove requests requirement so hassfest validation passes ([#144](https://github.com/SSmale/Duux-Home-Assistant/issues/144)) ([cf1a337](https://github.com/SSmale/Duux-Home-Assistant/commit/cf1a33763d99c915565ac3682c7ff0daa5bd4a10))
 
 ## [2.17.1](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.0...v2.17.1) (2026-06-27)
 
@@ -398,6 +462,12 @@ All notable changes to this project will be documented in this file.
 * [ ] Add sensor entities for power consumption
 * [ ] Local API support (if available)
 * [ ] Energy dashboard integration
+
+
+
+
+
+
 
 
 

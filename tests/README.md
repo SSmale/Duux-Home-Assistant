@@ -47,11 +47,7 @@ classes.
 
 ## Version pin
 
-`tests/requirements.txt` pins `homeassistant==2025.1.4`, and the CI workflow
-runs on Python 3.12. This was the newest combination installable and verified
-in the environment this suite was built in — `homeassistant` releases from
-`2025.2.0` onward require Python `>=3.13`. The repo's root `requirements.txt`
-(used for local dev/linting) already pins a newer `homeassistant` release that
-needs Python 3.13+; once that's available in CI, both pins can be bumped to
-match. Nothing in the integration itself requires a specific HA version —
-`manifest.json` doesn't declare a minimum.
+`tests/requirements.txt` pins `homeassistant==2026.11.0` and the CI workflow
+runs on Python 3.14 (that release requires `>=3.14.2`). 2026.11 is the first
+release with the `native_*` climate temperature properties the integration
+uses, so `hacs.json` declares it as the minimum Home Assistant version.

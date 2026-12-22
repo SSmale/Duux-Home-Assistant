@@ -5,6 +5,7 @@ labels:
   - translation
   - documentation
   - User Reported
+  - needs-triage
 body:
   - type: markdown
     attributes:

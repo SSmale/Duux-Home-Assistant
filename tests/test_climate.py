@@ -10,6 +10,7 @@ from custom_components.duux.climate import (
     DuuxThreesixtyTwoClimate,
     async_setup_entry,
 )
+from homeassistant.const import UnitOfTemperature
 from homeassistant.components.climate.const import (
     HVACMode,
     PRESET_BOOST,
@@ -33,8 +34,9 @@ def test_edge_two_climate_properties(device_by_stid, make_coordinator, mock_api)
     coordinator = make_coordinator(device["latestData"]["fullData"])
     entity = DuuxEdgeTwoClimate(coordinator, mock_api, device)
 
-    assert entity.target_temperature == 21
-    assert entity.current_temperature == 19
+    assert entity.native_target_temperature == 21
+    assert entity._attr_native_temperature_unit == UnitOfTemperature.CELSIUS
+    assert entity.native_current_temperature == 19
     assert entity.hvac_mode == HVACMode.HEAT
     assert entity.preset_mode == entity.PRESET_HIGH  # heatin == 2
     assert entity.preset_modes == [
@@ -55,7 +57,7 @@ async def test_edge_two_climate_set_temperature(
     await entity.async_set_temperature(temperature=25)
 
     mock_api.set_temperature.assert_called_once_with(device["deviceId"], 25)
-    assert entity.target_temperature == 25
+    assert entity.native_target_temperature == 25
 
 
 async def test_edge_two_climate_set_hvac_mode_off_calls_set_power_false(
@@ -275,8 +277,8 @@ def test_north_climate_properties(device_by_stid, make_coordinator, mock_api):
     coordinator = make_coordinator(device["latestData"]["fullData"])
     entity = DuuxNorthClimate(coordinator, mock_api, device)
 
-    assert entity.target_temperature == 22
-    assert entity.current_temperature == 24
+    assert entity.native_target_temperature == 22
+    assert entity.native_current_temperature == 24
     assert entity.min_temp == 16
     assert entity.max_temp == 31
     assert entity.hvac_mode == HVACMode.COOL  # power=1, mode=1
@@ -380,4 +382,4 @@ async def test_north_climate_set_temperature(
     await entity.async_set_temperature(temperature=27)
 
     mock_api.set_temperature.assert_called_once_with(device["deviceId"], 27)
-    assert entity.target_temperature == 27
+    assert entity.native_target_temperature == 27

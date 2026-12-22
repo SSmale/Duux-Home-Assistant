@@ -1,8 +1,13 @@
+# The field ids below are prefilled by the repair link in custom_components/duux/__init__.py.
+# Renaming one needs the same change there; tests/test_issue_template_sync.py enforces it.
 ---
 name: Device Not Supported
 description: This is to submit details of a device not being supported.
 title: 'Add support for'
-labels: User Reported
+labels:
+  - device-support
+  - User Reported
+  - needs-triage
 body:
   - id: device_name
     type: input
