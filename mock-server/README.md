@@ -1,63 +1,42 @@
-# Duux Mock Server (Go + Fiber)
+# Duux mock server
 
-This mock server implements a small subset of the Duux cloud API used by the Home Assistant integration:
+A fake Duux cloud for testing the integration without a real device. It serves the
+devices in `fixtures/devices.json` (one per supported product, plus the original Bora)
+and applies the integration's `tune set <key> <value>` commands to them in memory.
+Restarting resets the state. It is Go, standard library only, and only used for development.
 
-- POST /auth/v4/login
-- GET  /smarthome/sensors
-- POST /sensor/{deviceMac}/commands
+Endpoints: `POST /auth/v4/login` (any credentials; replies `{"token": ...}`),
+`GET /smarthome/sensors`, `POST /sensor/{deviceId}/commands`.
 
-It reads fixtures from `fixtures/devices.json` on startup and serves them. Commands are applied in-memory to the device `latestData.fullData`.
+## Start
 
-Usage:
+```bash
+cd mock-server
+docker compose up --build        # or: go run .   (PORT and FIXTURES env vars override :3000 and the fixtures path)
+```
 
-1. Prerequisites
-   - Go 1.18+ or Docker
+## Point Home Assistant at it
 
-2. Prepare
-   - Place the provided `fixtures/devices.json` file in `./fixtures/devices.json`
+Set `DUUX_API_BASE_URL` in the environment of the Home Assistant process, then restart it.
+It is read once at start-up and replaces `https://v5.api.cloudgarden.nl`. Unset, nothing changes.
 
-3. Run locally
-   - Initialize modules:
-     ```
-     go mod init mockduux
-     go get github.com/gofiber/fiber/v2
-     go mod tidy
-     go run main.go
-     ```
-   - The server listens on :3000 by default. Use PORT env var to change.
+```bash
+DUUX_API_BASE_URL=http://localhost:3000 hass -c config
+```
 
-4. Run with Docker
-   - docker build -t mockduux:latest .
-   - docker run -p 3000:3000 -v $(pwd)/fixtures:/app/fixtures mockduux:latest
+For Home Assistant in Docker, add `-e DUUX_API_BASE_URL=http://host.docker.internal:3000`
+(or the host's address). Then add the Duux integration with any email and password.
+Check it works: switch a device off in Home Assistant, then `curl localhost:3000/smarthome/sensors`
+shows `"power": 0` for it.
 
-5. Test
-   - Login:
-     ```
-     curl -X POST http://localhost:3000/auth/v4/login -d '{"email":"test","password":"x"}' -H "Content-Type: application/json"
-     ```
-   - List devices:
-     ```
-     curl http://localhost:3000/smarthome/sensors
-     ```
-   - Force TCP mode (returns fullData=null for all devices):
-     ```
-     curl http://localhost:3000/smarthome/sensors?force_tcp=1
-     ```
-   - Send a command:
-     ```
-     curl -X POST http://localhost:3000/sensor/AA:BB:CC:44:55:66/commands \
-       -H "Content-Type: application/json" \
-       -d '{"command":"tune set sp 24"}'
-     ```
-     Then GET the sensors again to see the updated `latestData.fullData.sp` value.
+## Fixtures
 
-Notes:
-- Updates are in-memory only. If you want persistence, enable `saveFixtures()` (the function is included).
-- Command parsing covers the common patterns used by the integration.
-- Fixtures include representative devices for sensorTypeIds used by the integration: 31, 49, 50, 51, 62, 56, 52.
+Built from the integration's own `fixtures/devices.json` (synthetic: ids `AA:00:00:00:00:NN`,
+no real devices, emails or tokens). Duux does not publish its data, so values (temperatures,
+humidity, timers, ...) are invented but follow the fields each platform reads. The original Bora
+(`sensorTypeId` 52) is added here only; its fields are copied from the Bora 2024 and are a guess.
+Keep any new fixture free of personal data: this repository is public.
 
-If you want, I can:
-- produce a git patch file you can apply,
-- add an admin endpoint to reload fixtures at runtime,
-- configure the container to persist updates back to fixtures.json automatically,
-- or open the PR for you if you grant a push/collaborator permission or provide an access token with push rights.
+## Tests
+
+`go test ./...`

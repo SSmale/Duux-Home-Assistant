@@ -467,6 +467,8 @@ Contributions are welcome! Please:
 3. Make your changes
 4. Submit a pull request
 
+No Duux device? Test against the [mock Duux server](mock-server/README.md).
+
 ## License
 
 This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.

@@ -1,4 +1,5 @@
 # custom_components/duux/const.py
+import os
 from enum import Enum
 
 DOMAIN = "duux"
@@ -7,7 +8,8 @@ CONF_PASSWORD = "password"
 ATTRIBUTION = "Data provided by Duux"
 
 # API URLs
-API_BASE_URL = "https://v5.api.cloudgarden.nl"
+# Development only: DUUX_API_BASE_URL points the integration at mock-server/.
+API_BASE_URL = os.environ.get("DUUX_API_BASE_URL") or "https://v5.api.cloudgarden.nl"
 API_LOGIN = "/auth/v4/login"
 API_SENSORS = "/smarthome/sensors"
 API_COMMANDS = "/sensor/{deviceMac}/commands"

@@ -1,285 +1,121 @@
+// Mock Duux cloud API for local testing of the Home Assistant integration.
+// Standard library only. See README.md.
 package main
 
 import (
 	"encoding/json"
 	"fmt"
-	"io/ioutil"
 	"log"
+	"net/http"
 	"os"
 	"strconv"
 	"strings"
 	"sync"
-	"time"
-
-	"github.com/gofiber/fiber/v2"
 )
 
-// Device structures - only fields used by integration / tests are included
-type Device struct {
-	ID                   int             `json:"id"`
-	Type                 string          `json:"type"`
-	Name                 string          `json:"name"`
-	DisplayName          string          `json:"displayName"`
-	Owner                string          `json:"owner"`
-	DeviceId             string          `json:"deviceId"` // device MAC / id used by commands endpoint
-	SensorTypeId         int             `json:"sensorTypeId"`
-	Online               bool            `json:"online"`
-	ConnectionUpdateDate string          `json:"connectionUpdateDate"`
-	ConnectionType       string          `json:"connectionType"`
-	SensorType           json.RawMessage `json:"sensorType"`
-	Space                json.RawMessage `json:"space"`
-	LatestData           LatestData      `json:"latestData"`
+// device is kept generic so every fixture field is passed through untouched.
+type device = map[string]any
+
+type server struct {
+	mu      sync.Mutex
+	devices []device
 }
 
-type LatestData struct {
-	DeviceId   *string         `json:"deviceId"`
-	PluginName *string         `json:"pluginName"`
-	PluginUid  *string         `json:"pluginUid"`
-	Data       json.RawMessage `json:"data"`
-	FullData   *json.RawMessage `json:"fullData"` // nullable
-	Scores     json.RawMessage `json:"scores"`
-	Labels     json.RawMessage `json:"labels"`
-	Latest     string          `json:"latest"`
-}
-
-var (
-	devices      []Device
-	devicesMutex sync.Mutex
-)
-
-func loadFixtures(path string) error {
-	f, err := os.Open(path)
+func newServer(path string) (*server, error) {
+	b, err := os.ReadFile(path)
 	if err != nil {
-		return err
-	}
-	defer f.Close()
-	bytes, err := ioutil.ReadAll(f)
-	if err != nil {
-		return err
+		return nil, err
 	}
 	var payload struct {
-		Data   []Device        `json:"data"`
-		Issues json.RawMessage `json:"issues"`
+		Data []device `json:"data"`
 	}
-	if err := json.Unmarshal(bytes, &payload); err != nil {
-		return err
+	if err := json.Unmarshal(b, &payload); err != nil {
+		return nil, err
 	}
-	devicesMutex.Lock()
-	devices = payload.Data
-	devicesMutex.Unlock()
-	return nil
+	return &server{devices: payload.Data}, nil
 }
 
-func saveFixtures(path string) error {
-	// Optional: persist current in-memory devices back to file
-	// Not used by default; left here for future use.
-	devicesMutex.Lock()
-	defer devicesMutex.Unlock()
-	out := struct {
-		Data   []Device `json:"data"`
-		Issues []any    `json:"issues"`
-	}{
-		Data:   devices,
-		Issues: []any{},
-	}
-	b, err := json.MarshalIndent(out, "", "  ")
-	if err != nil {
-		return err
-	}
-	return ioutil.WriteFile(path, b, 0644)
+func writeJSON(w http.ResponseWriter, status int, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(v)
 }
 
-func findDeviceByMac(mac string) (*Device, int) {
-	devicesMutex.Lock()
-	defer devicesMutex.Unlock()
-	for i := range devices {
-		if devices[i].DeviceId == mac {
-			return &devices[i], i
-		}
-		// also allow numeric id matching: e.g., client may provide an integer string
-		if strconv.Itoa(devices[i].ID) == mac {
-			return &devices[i], i
-		}
-		// also match name
-		if devices[i].Name == mac || devices[i].DisplayName == mac {
-			return &devices[i], i
-		}
-	}
-	return nil, -1
+func (s *server) routes() http.Handler {
+	mux := http.NewServeMux()
+	// Accepts any credentials; the real API replies {"token": "..."}.
+	mux.HandleFunc("POST /auth/v4/login", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, 200, map[string]any{"token": "mock-token"})
+	})
+	mux.HandleFunc("GET /smarthome/sensors", func(w http.ResponseWriter, r *http.Request) {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		writeJSON(w, 200, map[string]any{"data": s.devices, "issues": []any{}})
+	})
+	mux.HandleFunc("POST /sensor/{mac}/commands", s.command)
+	return mux
 }
 
-func applyCommandToDevice(d *Device, cmd string) {
-	// Ensure fullData exists (if nil, create empty map)
-	var m map[string]interface{}
-	if d.LatestData.FullData == nil {
-		m = map[string]interface{}{}
-	} else {
-		if err := json.Unmarshal(*d.LatestData.FullData, &m); err != nil || m == nil {
-			m = map[string]interface{}{}
-		}
+func (s *server) command(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Command string `json:"command"`
+	}
+	if json.NewDecoder(r.Body).Decode(&body) != nil {
+		writeJSON(w, 400, map[string]any{"error": "invalid body"})
+		return
+	}
+	// Only "tune set <key> <value>" is used by the integration.
+	parts := strings.Fields(body.Command)
+	if len(parts) != 4 || parts[0] != "tune" || parts[1] != "set" {
+		writeJSON(w, 400, map[string]any{"error": "unsupported command"})
+		return
+	}
+	key := parts[2]
+	if key == "heating" { // the integration sends "heating", the device reports "heatin"
+		key = "heatin"
+	}
+	var val any = parts[3]
+	if n, err := strconv.Atoi(parts[3]); err == nil {
+		val = n
 	}
 
-	// Expected commands: "tune set <key> <value>"
-	parts := strings.Fields(cmd)
-	if len(parts) >= 4 && parts[0] == "tune" && parts[1] == "set" {
-		key := parts[2]
-		value := strings.Join(parts[3:], " ")
-
-		// Many commands pass binary values as "01" or "00" or plain int strings.
-		// Convert numeric strings to int when appropriate.
-		intVal, err := strconv.Atoi(value)
-		if err == nil {
-			// store as int
-			switch key {
-			case "power":
-				// common representation: "01" => 1, "00" => 0
-				m["power"] = intVal
-			case "sp":
-				m["sp"] = intVal
-			case "heating", "heatin":
-				// integration reads latestData.fullData.heatin
-				m["heatin"] = intVal
-			case "mode":
-				m["mode"] = intVal
-			case "night":
-				m["night"] = intVal
-			case "sleep":
-				m["sleep"] = intVal
-			case "fan":
-				m["fan"] = intVal
-			case "dry":
-				m["dry"] = intVal
-			case "lock":
-				m["lock"] = intVal
-			case "laundr":
-				m["laundr"] = intVal
-			case "timer":
-				m["timer"] = intVal
-			default:
-				m[key] = intVal
-			}
-		} else {
-			// non-integer value: store as string
-			m[key] = value
+	mac := r.PathValue("mac")
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, d := range s.devices {
+		if d["deviceId"] != mac {
+			continue
 		}
-	} else {
-		// Unknown command: store raw
-		m["last_command"] = cmd
+		latest, _ := d["latestData"].(map[string]any)
+		if latest == nil {
+			latest = map[string]any{}
+			d["latestData"] = latest
+		}
+		full, _ := latest["fullData"].(map[string]any)
+		if full == nil {
+			full = map[string]any{}
+			latest["fullData"] = full
+		}
+		full[key] = val
+		writeJSON(w, 200, map[string]any{"success": true})
+		return
 	}
-
-	// marshal back to json and set
-	b, _ := json.Marshal(m)
-	raw := json.RawMessage(b)
-	d.LatestData.FullData = &raw
-	// update latest timestamp
-	d.LatestData.Latest = time.Now().UTC().Format(time.RFC3339)
+	writeJSON(w, 404, map[string]any{"error": fmt.Sprintf("device %s not found", mac)})
 }
 
 func main() {
-	// fixtures path
-	fixtures := "./fixtures/devices.json"
-	if err := loadFixtures(fixtures); err != nil {
-		log.Printf("Warning: failed to load fixtures from %s: %v", fixtures, err)
-		// continue with empty devices
-		devices = []Device{}
+	path := os.Getenv("FIXTURES")
+	if path == "" {
+		path = "fixtures/devices.json"
 	}
-
-	app := fiber.New()
-
-	// Login endpoint - accepts any credentials and returns a mock JWT
-	app.Post("/auth/v4/login", func(c *fiber.Ctx) error {
-		var body map[string]interface{}
-		if err := c.BodyParser(&body); err != nil {
-			// accept empty body
-		}
-		email := ""
-		if v, ok := body["email"].(string); ok {
-			email = v
-		}
-		resp := map[string]interface{}{
-			"jwt": map[string]interface{}{
-				"access_token": "mock-access-token",
-				"expires_in":   3600,
-			},
-			"user": map[string]interface{}{
-				"email": email,
-				"id":    1,
-			},
-		}
-		return c.Status(200).JSON(resp)
-	})
-
-	// GET sensors - return the full devices list
-	app.Get("/smarthome/sensors", func(c *fiber.Ctx) error {
-		devicesMutex.Lock()
-		defer devicesMutex.Unlock()
-
-		// Optionally allow query param to force modes for testing:
-		// ?force_tcp=1 will set latestData.fullData to null for all devices (simulate TCP-mode)
-		forceTCP := c.Query("force_tcp", "0")
-		outDevices := make([]Device, len(devices))
-		copy(outDevices, devices)
-		if forceTCP != "0" {
-			for i := range outDevices {
-				outDevices[i].LatestData.FullData = nil
-				outDevices[i].ConnectionType = "tcp"
-			}
-		}
-		return c.JSON(map[string]interface{}{
-			"data":   outDevices,
-			"issues": []interface{}{},
-		})
-	})
-
-	// POST commands
-	app.Post("/sensor/:deviceMac/commands", func(c *fiber.Ctx) error {
-		mac := c.Params("deviceMac")
-		var body struct {
-			Command string `json:"command"`
-		}
-		if err := c.BodyParser(&body); err != nil {
-			return c.Status(400).JSON(map[string]interface{}{
-				"error": "invalid body",
-			})
-		}
-
-		device, idx := findDeviceByMac(mac)
-		if device == nil {
-			return c.Status(404).JSON(map[string]interface{}{
-				"error": fmt.Sprintf("device %s not found", mac),
-			})
-		}
-
-		// Apply the command
-		applyCommandToDevice(device, body.Command)
-
-		// write back to slice (because device is a pointer to element in slice, it's already updated)
-		devicesMutex.Lock()
-		devices[idx] = *device
-		devicesMutex.Unlock()
-
-		// Simple success response
-		return c.Status(200).JSON(map[string]interface{}{
-			"success": true,
-			"message": "command applied",
-			"device":  device.DeviceId,
-		})
-	})
-
-	// simple endpoint to fetch a single device by mac (helpful for debugging)
-	app.Get("/smarthome/sensors/:deviceMac", func(c *fiber.Ctx) error {
-		mac := c.Params("deviceMac")
-		device, _ := findDeviceByMac(mac)
-		if device == nil {
-			return c.Status(404).JSON(map[string]interface{}{"error": "not found"})
-		}
-		return c.JSON(device)
-	})
-
+	s, err := newServer(path)
+	if err != nil {
+		log.Fatal(err)
+	}
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "3000"
 	}
-	log.Printf("Mock Duux server starting on :%s", port)
-	log.Fatal(app.Listen(":" + port))
+	log.Printf("Mock Duux server on :%s with %d devices", port, len(s.devices))
+	log.Fatal(http.ListenAndServe(":"+port, s.routes()))
 }

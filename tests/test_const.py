@@ -20,3 +20,17 @@ def test_unknown_error_name_is_human_readable():
     # binary_sensor.py / sensor.py rely on `.name.replace("_", " ")`
     assert DUUX_ERRID.Unknown_Error.name.replace("_", " ") == "Unknown Error"
     assert DUUX_ERRID.Ice_Detected.name.replace("_", " ") == "Ice Detected"
+
+
+def test_api_base_url_can_be_overridden_for_the_mock_server(monkeypatch):
+    import importlib
+
+    from custom_components.duux import const as c
+
+    monkeypatch.setenv("DUUX_API_BASE_URL", "http://localhost:3000")
+    try:
+        assert importlib.reload(c).API_BASE_URL == "http://localhost:3000"
+        monkeypatch.delenv("DUUX_API_BASE_URL")
+        assert importlib.reload(c).API_BASE_URL == "https://v5.api.cloudgarden.nl"
+    finally:
+        importlib.reload(c)
