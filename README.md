@@ -498,7 +498,7 @@ A surviving mutant means the mutation wasn't caught — add a test that fails on
 
 The `Mutation tests` workflow (`.github/workflows/mutation.yml`) runs `mutmut` weekly and on demand (Actions tab → Mutation tests → Run workflow). It never runs on pull requests, so PR CI time is unchanged.
 
-Mutation testing is a manual step and is not run in CI. Output goes to the git-ignored `mutants/` and `mutation/` directories.
+Run it manually with `make mutmut`. It also runs weekly and on demand in CI, never on pull requests. Output goes to the git-ignored `mutants/` and `mutation/` directories.
 
 ## Contributing
 
