@@ -1,5 +1,13 @@
 # custom_components/duux/const.py
+"""Constants for the Duux integration."""
+
 from enum import Enum
+
+from homeassistant.components.climate.const import (
+    PRESET_BOOST,
+    PRESET_COMFORT,
+    PRESET_ECO,
+)
 
 DOMAIN = "duux"
 CONF_EMAIL = "email"
@@ -68,3 +76,34 @@ class DUUX_ERRID(Enum):
         if value is None:
             return cls.OK
         return cls.Unknown_Error
+
+
+# Mode mapping options
+CONF_MODE_MAPPING = "mode_mapping"
+
+# Default mode mappings (mode index -> preset name).
+# Indices 0-2 are the standard modes; index 3 is reserved for outlier devices.
+DEFAULT_MODE_MAPPING = {0: PRESET_ECO, 1: PRESET_COMFORT, 2: PRESET_BOOST}
+
+# Edge heaters report their heat level from 1, not 0. These keep the mapping
+# their entities always had, so users who set no option see no change.
+EDGE_V2_MODE_MAPPING = {1: PRESET_ECO, 2: PRESET_COMFORT, 3: PRESET_BOOST}
+EDGE_V1_MODE_MAPPING = {1: PRESET_ECO, 2: PRESET_COMFORT}
+
+# Sensor types whose climate entity reads its preset from the "heatin" level.
+MODE_MAPPING_STIDS = (
+    DUUX_STID_EDGEHEATER_V2,
+    DUUX_STID_EDGEHEATER_2023_V1,
+    DUUX_STID_EDGEHEATER_2000,
+)
+
+AVAILABLE_PRESETS = [None, PRESET_ECO, PRESET_COMFORT, PRESET_BOOST]
+
+
+def default_mode_mapping(sensor_type_id):
+    """Return the built-in mode mapping for a sensor type."""
+    if sensor_type_id == DUUX_STID_EDGEHEATER_V2:
+        return EDGE_V2_MODE_MAPPING
+    if sensor_type_id in (DUUX_STID_EDGEHEATER_2023_V1, DUUX_STID_EDGEHEATER_2000):
+        return EDGE_V1_MODE_MAPPING
+    return DEFAULT_MODE_MAPPING
