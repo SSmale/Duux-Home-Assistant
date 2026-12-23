@@ -1,0 +1,44 @@
+name: Mutation tests
+
+# Slow, so never on pull requests: weekly, or on demand from the Actions tab.
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mutmut:
+    runs-on: ubuntu-latest
+    name: Run mutmut
+    timeout-minutes: 120
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          cache: 'pip'
+          cache-dependency-path: |
+            tests/requirements.txt
+            tests/requirements-mutation.txt
+
+      - name: Install dependencies
+        run: pip install -r tests/requirements.txt -r tests/requirements-mutation.txt
+
+      - name: Run mutmut
+        run: mutmut run
+
+      - name: Summarise surviving mutants
+        if: always()
+        run: |
+          {
+            echo '### Surviving mutants'
+            echo '```'
+            mutmut results || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

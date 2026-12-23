@@ -478,7 +478,7 @@ pip install -r tests/requirements.txt
 [mutmut](https://github.com/boxed/mutmut) is used to verify that the tests actually catch regressions rather than just executing code. Configuration is in `pyproject.toml`.
 
 ```bash
-pip install -r tests/requirements-mutation.txt   # mutmut is not in CI
+pip install -r tests/requirements-mutation.txt   # mutmut is not in the PR test job
 make mutmut              # mutate all source files (slow — ~minutes)
 make mutmut-file FILE=custom_components/duux/const.py   # mutate one file
 make mutmut-results      # list surviving mutants (gaps in test coverage)
@@ -495,6 +495,8 @@ mutmut apply 42 --revert # undo
 ```
 
 A surviving mutant means the mutation wasn't caught — add a test that fails on that change, then re-run `make mutmut` to confirm it is now killed.
+
+The `Mutation tests` workflow (`.github/workflows/mutation.yml`) runs `mutmut` weekly and on demand (Actions tab → Mutation tests → Run workflow). It never runs on pull requests, so PR CI time is unchanged.
 
 Mutation testing is a manual step and is not run in CI. Output goes to the git-ignored `mutants/` and `mutation/` directories.
 
