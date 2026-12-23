@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.20.0](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.19.0...v2.20.0) (2026-12-23)
+
+* adds a mock Duux server for local testing ([a9b4e8a](https://github.com/SSmale/Duux-Home-Assistant/commit/a9b4e8a5229909079ea417c7df48ab7780dec701))
+* merge master into mock server branch ([a728421](https://github.com/SSmale/Duux-Home-Assistant/commit/a728421e56fe1d9638e5fa6f5d7a04801e94c666))
+
+### Added
+
+* add Edge heater 2000 mock device and harden the mock server ([b1b8adb](https://github.com/SSmale/Duux-Home-Assistant/commit/b1b8adbb62fc682060b37bb061081d27a2944a6b))
+* mock Duux server for testing without a device ([c986284](https://github.com/SSmale/Duux-Home-Assistant/commit/c986284544df01df53d7381ad257c64d9821af77))
+
 ## [2.19.0](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.18.0...v2.19.0) (2026-12-23)
 
 * add manual mutation testing with mutmut ([#170](https://github.com/SSmale/Duux-Home-Assistant/issues/170)) ([375ed98](https://github.com/SSmale/Duux-Home-Assistant/commit/375ed98c67ca9f8e7f20cf2d59af8a8eae3122bd)), references [#113](https://github.com/SSmale/Duux-Home-Assistant/issues/113)
@@ -511,6 +521,7 @@ All notable changes to this project will be documented in this file.
 * [ ] Add sensor entities for power consumption
 * [ ] Local API support (if available)
 * [ ] Energy dashboard integration
+
 
 
 
