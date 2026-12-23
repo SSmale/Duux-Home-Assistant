@@ -2,6 +2,7 @@
 
 import pytest
 from homeassistant.components.fan import FanEntityFeature
+from homeassistant.exceptions import HomeAssistantError
 
 from custom_components.duux import const
 from custom_components.duux.fan import (
@@ -239,6 +240,51 @@ def test_whisper_flex_two_has_only_normal_and_natural_presets(
     entity = DuuxWhisperFlexTwoFan(coordinator, mock_api, device)
 
     assert entity._attr_preset_modes == ["normal", "natural"]
+
+
+def _flex2(device_by_stid, make_coordinator, mock_api, make_hass):
+    device = device_by_stid(67)
+    coordinator = make_coordinator(device["latestData"]["fullData"])
+    return attach_hass(
+        DuuxWhisperFlexTwoFan(coordinator, mock_api, device), make_hass()
+    )
+
+
+async def test_whisper_flex_two_set_preset_mode_is_blocked(
+    device_by_stid, make_coordinator, mock_api, make_hass
+):
+    entity = _flex2(device_by_stid, make_coordinator, mock_api, make_hass)
+    before = entity.preset_mode
+
+    with pytest.raises(HomeAssistantError, match="#123"):
+        await entity.async_set_preset_mode("natural")
+
+    mock_api.set_mode.assert_not_called()
+    assert entity.preset_mode == before
+
+
+async def test_whisper_flex_two_turn_on_with_preset_is_blocked(
+    device_by_stid, make_coordinator, mock_api, make_hass
+):
+    entity = _flex2(device_by_stid, make_coordinator, mock_api, make_hass)
+
+    with pytest.raises(HomeAssistantError, match="#123"):
+        await entity.async_turn_on(preset_mode="natural")
+
+    mock_api.set_mode.assert_not_called()
+    mock_api.set_power.assert_not_called()
+
+
+async def test_whisper_flex_two_turn_on_without_preset_works(
+    device_by_stid, make_coordinator, mock_api, make_hass
+):
+    entity = _flex2(device_by_stid, make_coordinator, mock_api, make_hass)
+
+    await entity.async_turn_on(percentage=50)
+
+    mock_api.set_power.assert_called_once()
+    mock_api.set_speed.assert_called_once()
+    mock_api.set_mode.assert_not_called()
 
 
 # ---------------------------------------------------------------------------
