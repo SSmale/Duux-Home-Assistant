@@ -23,6 +23,10 @@ async def test_diagnostics_redacts_sensitive_fields(fake_hass, devices_fixture):
         assert device["deviceId"] == "**REDACTED**"
     # No custom mapping saved: every device reports as default.
     assert all(not m["is_custom"] for m in result["mode_mappings"].values())
+    # No device id (the MAC) may appear anywhere in the output.
+    text = repr(result)
+    for device in devices_fixture:
+        assert device["deviceId"] not in text
 
 
 async def test_diagnostics_reports_custom_mapping(fake_hass, devices_fixture):
@@ -36,7 +40,7 @@ async def test_diagnostics_reports_custom_mapping(fake_hass, devices_fixture):
 
     result = await diagnostics.async_get_config_entry_diagnostics(fake_hass, entry)
 
-    assert result["mode_mappings"][device_id] == {
+    assert result["mode_mappings"]["device_1"] == {
         "is_custom": True,
         "mapping": {"1": "boost"},
     }

@@ -26,12 +26,13 @@ async def async_get_config_entry_diagnostics(
 
     saved_mappings = entry.options.get(CONF_MODE_MAPPING, {})
     mode_mapping_info = {}
-    for device in devices:
+    # Key by position, never by deviceId (the MAC), so nothing identifying leaks.
+    for index, device in enumerate(devices, start=1):
         device_id = device.get("deviceId")
         if device_id is None:
             continue
         custom = device_id in saved_mappings
-        mode_mapping_info[device_id] = {
+        mode_mapping_info[f"device_{index}"] = {
             "is_custom": custom,
             "mapping": saved_mappings[device_id]
             if custom
