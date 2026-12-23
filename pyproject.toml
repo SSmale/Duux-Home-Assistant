@@ -8,3 +8,8 @@ ignore = [
     "TRY003",  # long exception messages — too noisy, ignored by HA core
     "TRY400",  # use logging.exception — ignored by HA core
 ]
+
+[tool.mutmut]
+source_paths = ["custom_components/duux/"]
+test_command = "python -m pytest tests/ -x -q --tb=no"
+also_copy = ["fixtures/"]

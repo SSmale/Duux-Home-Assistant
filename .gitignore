@@ -32,6 +32,7 @@ coverage.xml
 *.cover
 .hypothesis/
 .pytest_cache/
+mutation/
 
 # IDEs
 .vscode/
@@ -53,3 +54,4 @@ config/*
 !config/configuration.yaml
 duux.zip
 .release-build/
+mutants/
