@@ -104,7 +104,7 @@ A Home Assistant integration for Duux products, allowing you to control your dev
 
 - ⚡ **Power**: On/Off control
 - 💨 **30-Speed Fan**: Fine-grained speed control (1–30)
-- 🌀 **Two Modes**: Normal and Natural
+- 🌀 **Two Modes**: Normal and Natural. The current mode is shown, but changing it is blocked with an error for now because the device reverts it (#123)
 
 ---
 
