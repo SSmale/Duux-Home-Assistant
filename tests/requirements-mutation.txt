@@ -1,0 +1,3 @@
+# Only for mutation testing (make mutmut); not installed in CI.
+-r requirements.txt
+mutmut>=3.6,<4
