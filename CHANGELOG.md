@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.20.1](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.20.0...v2.20.1) (2026-12-23)
+
+* put the Whisper Flex 2 preset note under Whisper Flex 2 ([679d9b9](https://github.com/SSmale/Duux-Home-Assistant/commit/679d9b9f5d9e7c542c098e0568f77deea0b72365))
+
+### Fixed
+
+* block preset changes on Whisper Flex 2 until they work ([#123](https://github.com/SSmale/Duux-Home-Assistant/issues/123)) ([e896936](https://github.com/SSmale/Duux-Home-Assistant/commit/e896936554eb2bdef8bce0fbf9dfaa71f838f363))
+* block preset changes on Whisper Flex 2 until they work ([#171](https://github.com/SSmale/Duux-Home-Assistant/issues/171)) ([07fd8a1](https://github.com/SSmale/Duux-Home-Assistant/commit/07fd8a1e25cf699fc2fea38cbafea2b443dd3f31)), references [#123](https://github.com/SSmale/Duux-Home-Assistant/issues/123)
+
 ## [2.20.0](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.19.0...v2.20.0) (2026-12-23)
 
 * adds a mock Duux server for local testing ([a9b4e8a](https://github.com/SSmale/Duux-Home-Assistant/commit/a9b4e8a5229909079ea417c7df48ab7780dec701))
@@ -521,6 +530,7 @@ All notable changes to this project will be documented in this file.
 * [ ] Add sensor entities for power consumption
 * [ ] Local API support (if available)
 * [ ] Energy dashboard integration
+
 
 
 
