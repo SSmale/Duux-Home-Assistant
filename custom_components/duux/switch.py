@@ -7,15 +7,17 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from custom_components.duux.const import (
     DOMAIN,
+    DUUX_STID_BORA,
     DUUX_STID_BORA_2024,
     DUUX_STID_BRIGHT_2,
     DUUX_STID_EDGEHEATER_2000,
     DUUX_STID_EDGEHEATER_2023_V1,
     DUUX_STID_EDGEHEATER_V2,
-    DUUX_STID_WHISPER_FLEX_2,
-    DUUX_STID_WHISPER_FLEX_ELIVATE,
     DUUX_STID_NEO,
     DUUX_STID_NORTH,
+    DUUX_STID_WHISPER_FLEX,
+    DUUX_STID_WHISPER_FLEX_2,
+    DUUX_STID_WHISPER_FLEX_ELIVATE,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -47,6 +49,12 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
         ]:
             entities.append(DuuxChildLockSwitch(coordinator, api, device))
             entities.append(DuuxNightModeSwitch(coordinator, api, device))
+
+        if sensor_type_id in [
+            DUUX_STID_WHISPER_FLEX,
+        ]:
+            entities.append(DuuxFlexSwingSwitch(coordinator, api, device))
+            entities.append(DuuxFlexTiltSwitch(coordinator, api, device))
         if sensor_type_id in [
             DUUX_STID_WHISPER_FLEX_ELIVATE,
         ]:
@@ -59,6 +67,11 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
             entities.append(DuuxSleepModeSwitch(coordinator, api, device))
             entities.append(DuuxCleaningModeSwitch(coordinator, api, device))
             entities.append(DuuxLaundryModeSwitch(coordinator, api, device))
+        # Original Bora: child lock and cleaning (dry) work; sleep, night and
+        # laundry are reported as null by the device, so they are not exposed.
+        elif sensor_type_id == DUUX_STID_BORA:
+            entities.append(DuuxChildLockSwitch(coordinator, api, device))
+            entities.append(DuuxCleaningModeSwitch(coordinator, api, device))
         # Neo humidifier
         elif sensor_type_id == DUUX_STID_NEO:
             entities.append(DuuxNightModeSwitch(coordinator, api, device))
@@ -91,7 +104,7 @@ class DuuxSwitch(CoordinatorEntity, SwitchEntity):
     def available(self) -> bool:
         """Return True if entity is available."""
         return self.coordinator.last_update_success and (
-                self.coordinator.data or {}
+            self.coordinator.data or {}
         ).get("online", True)
 
     @property
@@ -103,6 +116,66 @@ class DuuxSwitch(CoordinatorEntity, SwitchEntity):
             "manufacturer": self._device.get("manufacturer", "Duux"),
             "model": self._device.get("sensorType", {}).get("name", "Unknown"),
         }
+
+
+class DuuxFlexSwingSwitch(DuuxSwitch):
+    """Representation of a Whisper Flex swing on/off switch."""
+
+    def __init__(self, coordinator, api, device):
+        """Initialize the swing switch."""
+        super().__init__(coordinator, api, device)
+        self._attr_unique_id = f"duux_{self._device_id}_horizontal_swing"
+        self._attr_translation_key = "horizontal_swing"
+        self._attr_icon = "mdi:arrow-left-right"
+
+    @property
+    def is_on(self):
+        """Return true if swing is on."""
+        return (self.coordinator.data or {}).get("swing") == 1
+
+    async def async_turn_on(self, **kwargs):
+        """Turn on swing."""
+        await self.hass.async_add_executor_job(self._api.set_swing, self._device_mac, 1)
+        newData = self.coordinator.data
+        newData["swing"] = 1
+        self.coordinator.async_set_updated_data(newData)
+
+    async def async_turn_off(self, **kwargs):
+        """Turn off swing."""
+        await self.hass.async_add_executor_job(self._api.set_swing, self._device_mac, 0)
+        newData = self.coordinator.data
+        newData["swing"] = 0
+        self.coordinator.async_set_updated_data(newData)
+
+
+class DuuxFlexTiltSwitch(DuuxSwitch):
+    """Representation of a Whisper Flex tilt on/off switch."""
+
+    def __init__(self, coordinator, api, device):
+        """Initialize the tilt switch."""
+        super().__init__(coordinator, api, device)
+        self._attr_unique_id = f"duux_{self._device_id}_vertical_swing"
+        self._attr_translation_key = "vertical_swing"
+        self._attr_icon = "mdi:arrow-up-down"
+
+    @property
+    def is_on(self):
+        """Return true if tilt is on."""
+        return (self.coordinator.data or {}).get("tilt") == 1
+
+    async def async_turn_on(self, **kwargs):
+        """Turn on tilt."""
+        await self.hass.async_add_executor_job(self._api.set_tilt, self._device_mac, 1)
+        newData = self.coordinator.data
+        newData["tilt"] = 1
+        self.coordinator.async_set_updated_data(newData)
+
+    async def async_turn_off(self, **kwargs):
+        """Turn off tilt."""
+        await self.hass.async_add_executor_job(self._api.set_tilt, self._device_mac, 0)
+        newData = self.coordinator.data
+        newData["tilt"] = 0
+        self.coordinator.async_set_updated_data(newData)
 
 
 class DuuxChildLockSwitch(DuuxSwitch):
@@ -302,10 +375,7 @@ class DuuxIonizerSwitch(DuuxSwitch):
         speed = data.get("speed")
         sensor_type_id = self._device.get("sensorTypeId")
 
-        if sensor_type_id == DUUX_STID_BRIGHT_2 and speed == 1:
-            return False
-
-        return True
+        return not (sensor_type_id == DUUX_STID_BRIGHT_2 and speed == 1)
 
     async def async_turn_on(self, **kwargs):
         """Turn on ionizer."""

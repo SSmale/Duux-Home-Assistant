@@ -7,11 +7,11 @@ from custom_components.duux.sensor import (
     DuuxAirQualitySensor,
     DuuxConnectionTypeSensor,
     DuuxErrorSensor,
-    DuuxTVOCSensor,
+    DuuxModeMappingSensor,
     DuuxTempSensor,
+    DuuxTVOCSensor,
     async_setup_entry,
 )
-
 
 # ---------------------------------------------------------------------------
 # DuuxTempSensor -- plain key passthrough
@@ -45,7 +45,9 @@ def test_temp_sensor_updates_on_coordinator_push(
 # ---------------------------------------------------------------------------
 
 
-def test_tvoc_sensor_maps_raw_value_to_label(device_by_stid, make_coordinator, mock_api):
+def test_tvoc_sensor_maps_raw_value_to_label(
+    device_by_stid, make_coordinator, mock_api
+):
     device = device_by_stid(61)
     coordinator = make_coordinator(device["latestData"]["fullData"])  # tvoc == 0
     entity = DuuxTVOCSensor(coordinator, mock_api, device)
@@ -181,7 +183,7 @@ async def test_async_setup_entry_bright2_gets_air_quality_sensor_suite(
         d["deviceId"]: make_coordinator(d["latestData"]["fullData"])
         for d in devices_fixture
     }
-    entry = type("Entry", (), {"entry_id": "entry_1"})()
+    entry = type("Entry", (), {"entry_id": "entry_1", "options": {}})()
     fake_hass.data[const.DOMAIN] = {
         "entry_1": {
             "api": object(),
@@ -214,7 +216,12 @@ async def test_async_setup_entry_bright2_gets_air_quality_sensor_suite(
     # A plain heater (Edge V2) just gets the generic temp + error + connection sensors.
     edge_sensors = sorted(by_device["AA:00:00:00:00:01"])
     assert edge_sensors == sorted(
-        ["DuuxTempSensor", "DuuxErrorSensor", "DuuxConnectionTypeSensor"]
+        [
+            "DuuxTempSensor",
+            "DuuxErrorSensor",
+            "DuuxConnectionTypeSensor",
+            "DuuxModeMappingSensor",
+        ]
     )
 
     # Bora 2024 gets humidity + time-remaining + error + connection.
@@ -238,3 +245,37 @@ async def test_async_setup_entry_bright2_gets_air_quality_sensor_suite(
             "DuuxConnectionTypeSensor",
         ]
     )
+
+
+# ---------------------------------------------------------------------------
+# DuuxModeMappingSensor
+# ---------------------------------------------------------------------------
+
+
+def test_mode_mapping_sensor_default_uses_model_mapping(
+    device_by_stid, make_coordinator, mock_api
+):
+    device = device_by_stid(50)
+    coordinator = make_coordinator(device["latestData"]["fullData"])
+    entity = DuuxModeMappingSensor(coordinator, mock_api, device, None)
+
+    assert entity.native_value == "default"
+    assert entity.extra_state_attributes["mapping"] == {
+        "mode_1": "eco",
+        "mode_2": "comfort",
+        "mode_3": "boost",
+    }
+
+
+def test_mode_mapping_sensor_custom_state(device_by_stid, make_coordinator, mock_api):
+    device = device_by_stid(50)
+    coordinator = make_coordinator(device["latestData"]["fullData"])
+    entity = DuuxModeMappingSensor(
+        coordinator, mock_api, device, {"1": "boost", "2": "eco"}
+    )
+
+    assert entity.native_value == "custom"
+    assert entity.extra_state_attributes["mapping"] == {
+        "mode_1": "boost",
+        "mode_2": "eco",
+    }

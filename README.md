@@ -36,6 +36,7 @@ A Home Assistant integration for Duux products, allowing you to control your dev
   - Bright 2
 - 💧 Dehumidifiers & Humidifiers
   - Bora Dehumidifier (2024)
+  - Bora Dehumidifier (original)
   - Beam Mini Humidifier
   - Neo Humidifier
 <!-- device-list:end -->
@@ -71,7 +72,7 @@ A Home Assistant integration for Duux products, allowing you to control your dev
 
 #### Duux Threesixty 2023
 
-- 🌡️ **Temperature Control**: Set target temperature (18–30°C)
+- 🌡️ **Temperature Control**: Set target temperature (5–30°C)
 - 🔥 **Three Heating Modes**: Eco, Comfort and Boost
 
 ---
@@ -103,7 +104,7 @@ A Home Assistant integration for Duux products, allowing you to control your dev
 
 - ⚡ **Power**: On/Off control
 - 💨 **30-Speed Fan**: Fine-grained speed control (1–30)
-- 🌀 **Two Modes**: Normal and Natural
+- 🌀 **Two Modes**: Normal and Natural. The current mode is shown, but changing it is blocked with an error for now because the device reverts it (#123)
 
 ---
 
@@ -150,6 +151,11 @@ A Home Assistant integration for Duux products, allowing you to control your dev
 - 🌙 **Sleep Mode**: Dim the lights and silence the beep
 - 💧 **Humidity Sensor**: Track current humidity levels
 - ⏲️ **Timer**: Set a shutdown timer (0–24 hours) with time-remaining sensor
+
+#### Duux Bora Dehumidifier (original)
+
+- 💧 **Humidity Control**, ✌️ **Drying Modes**, 🍃 **Two Fan Speeds**, 💧 **Humidity Sensor** and ⏲️ **Timer**, as for the 2024 model
+- 🔒 **Child Lock** and 🧹 **Cleaning Mode** switches; sleep and laundry are not reported by this model
 
 #### Duux Beam Mini Humidifier
 
@@ -452,6 +458,48 @@ Currently the project has translations for:
 
 If you spot an issue with the translations, or want to create one for another language please open an issue!
 
+## Development
+
+### Running tests
+
+```bash
+make test          # run the full suite
+make test-cov      # run with coverage report
+```
+
+Tests live in `tests/` and use small explicit fakes for `hass` and the data coordinator — no real Home Assistant instance is needed. Install dependencies with:
+
+```bash
+pip install -r tests/requirements.txt
+```
+
+### Mutation testing
+
+[mutmut](https://github.com/boxed/mutmut) is used to verify that the tests actually catch regressions rather than just executing code. Configuration is in `pyproject.toml`.
+
+```bash
+pip install -r tests/requirements-mutation.txt   # mutmut is not in the PR test job
+make mutmut              # mutate all source files (slow — ~minutes)
+make mutmut-file FILE=custom_components/duux/const.py   # mutate one file
+make mutmut-results      # list surviving mutants (gaps in test coverage)
+make mutmut-show         # browse surviving mutants interactively
+```
+
+To inspect or reproduce a specific surviving mutant by ID:
+
+```bash
+mutmut show 42           # show the diff
+mutmut apply 42          # apply it to disk
+python -m pytest tests/  # confirm your tests don't catch it
+mutmut apply 42 --revert # undo
+```
+
+A surviving mutant means the mutation wasn't caught — add a test that fails on that change, then re-run `make mutmut` to confirm it is now killed.
+
+The `Mutation tests` workflow (`.github/workflows/mutation.yml`) runs `mutmut` weekly and on demand (Actions tab → Mutation tests → Run workflow). It never runs on pull requests, so PR CI time is unchanged.
+
+Run it manually with `make mutmut`. It also runs weekly and on demand in CI, never on pull requests. Output goes to the git-ignored `mutants/` and `mutation/` directories.
+
 ## Contributing
 
 Contributions are welcome! Please:
@@ -460,6 +508,8 @@ Contributions are welcome! Please:
 2. Create a feature branch
 3. Make your changes
 4. Submit a pull request
+
+No Duux device? Test against the [mock Duux server](mock-server/README.md).
 
 ## License
 

@@ -1,23 +1,25 @@
 """Support for Duux selectors."""
 
 import logging
+from typing import ClassVar
 
 from homeassistant.components.select import SelectEntity
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
-
 from homeassistant.const import (
     EntityCategory,
     UnitOfTime,
 )
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
     DOMAIN,
-    DUUX_STID_BORA_2024,
     DUUX_STID_BEAM_MINI,
+    DUUX_STID_BORA,
+    DUUX_STID_BORA_2024,
     DUUX_STID_BRIGHT_2,
     DUUX_STID_EDGEHEATER_V2,
     DUUX_STID_NEO,
     DUUX_STID_NORTH,
+    DUUX_STID_WHISPER_FLEX,
     DUUX_STID_WHISPER_FLEX_ELIVATE,
 )
 
@@ -67,7 +69,7 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
             continue
 
         # Bora has two fan speeds..
-        if sensor_type_id == DUUX_STID_BORA_2024:
+        if sensor_type_id in (DUUX_STID_BORA_2024, DUUX_STID_BORA):
             entities.append(DuuxFanSpeedSelector(coordinator, api, device))
             entities.append(DuuxTimerSelector(coordinator, api, device))
         # Route the Neo to its selectors
@@ -90,11 +92,14 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
         if coordinator.data.get("verosc") is not None:
             entities.append(DuuxVerticalOscillationSelect(coordinator, api, device))
 
-        if coordinator.data.get("swing") is not None:
+        if coordinator.data.get("swing") is not None and sensor_type_id not in [
+            DUUX_STID_WHISPER_FLEX
+        ]:
             entities.append(DuuxHorizontalSwingSelect(coordinator, api, device))
 
         if coordinator.data.get("tilt") is not None and sensor_type_id not in [
-            DUUX_STID_NORTH
+            DUUX_STID_NORTH,
+            DUUX_STID_WHISPER_FLEX,
         ]:
             entities.append(DuuxVerticalTiltSelect(coordinator, api, device))
     async_add_entities(entities)
@@ -112,7 +117,7 @@ class DuuxSwingSelect(CoordinatorEntity, SelectEntity):
     fan.py.
     """
 
-    _options_map: dict[str, int] = {}
+    _options_map: ClassVar[dict[str, int]] = {}
     _data_key: str = ""
 
     def _set_value(self, device_mac: str, value: int):
@@ -134,7 +139,7 @@ class DuuxSwingSelect(CoordinatorEntity, SelectEntity):
     def available(self) -> bool:
         """Return True if entity is available."""
         return self.coordinator.last_update_success and (
-                self.coordinator.data or {}
+            self.coordinator.data or {}
         ).get("online", True)
 
     @property
@@ -339,7 +344,7 @@ class DuuxTimerSelector(DuuxSelector):
         self._attr_translation_key = "timer"
         self._attr_icon = "mdi:timer"
         self._attr_unit_of_measurement = UnitOfTime.HOURS
-        self._attr_options = list(map(str, range(0, 24 + 1)))
+        self._attr_options = list(map(str, range(24 + 1)))
 
     @property
     def current_option(self):

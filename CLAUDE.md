@@ -10,7 +10,13 @@ pip install -r tests/requirements.txt
 pytest -q
 ```
 
-**`pytest -q` must pass.** CI runs it with coverage on Python 3.14, and also runs HACS, hassfest and commit lint.
+Lint and format with ruff (config in `pyproject.toml`, also run by pre-commit and the Lint CI job):
+
+```bash
+ruff check --fix . && ruff format .
+```
+
+**`pytest -q` and `ruff check .` must pass.** CI runs it with coverage on Python 3.14, and also runs HACS, hassfest and commit lint.
 
 ## Rules
 
@@ -26,5 +32,6 @@ pytest -q
 - `README.md`: supported devices, setup, troubleshooting
 - `tests/README.md`: test design, fakes, fixtures and version pins
 - `CONTRIBUTING.md`: contribution process and code style (its manual version bump step is out of date)
+- `mock-server/README.md`: fake Duux cloud (Go, Docker) for testing without a device; `DUUX_API_BASE_URL` points the integration at it
 - `docs/adr/`: recorded decisions
 - The GitHub wiki: debugging, sensor data and adding a device

@@ -1,11 +1,11 @@
 """Support for Duux sensors."""
 
 from __future__ import annotations
-import logging
 
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, ClassVar
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -14,8 +14,8 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import (
-    EntityCategory,
     PERCENTAGE,
+    EntityCategory,
     UnitOfTemperature,
     UnitOfTime,
 )
@@ -24,12 +24,16 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
+    ATTRIBUTION,
+    CONF_MODE_MAPPING,
     DOMAIN,
+    DUUX_ERRID,
+    DUUX_STID_BEAM_MINI,
+    DUUX_STID_BORA,
     DUUX_STID_BORA_2024,
     DUUX_STID_BRIGHT_2,
-    ATTRIBUTION,
-    DUUX_STID_BEAM_MINI,
-    DUUX_ERRID,
+    MODE_MAPPING_STIDS,
+    default_mode_mapping,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -48,18 +52,19 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
     api = data["api"]
     coordinators = data["coordinators"]
     devices = data["devices"]
+    mode_mapping_options = config_entry.options.get(CONF_MODE_MAPPING, {})
 
     entities = []
     for device in devices:
         sensor_type_id = device.get("sensorTypeId")
         device_id = device["deviceId"]
-        coordinator = coordinator = coordinators.get(device_id)
+        coordinator = coordinators.get(device_id)
 
         # Skip devices that have no coordinator (were filtered out in __init__)
         if coordinator is None:
             continue
 
-        if sensor_type_id == DUUX_STID_BORA_2024:
+        if sensor_type_id in (DUUX_STID_BORA_2024, DUUX_STID_BORA):
             entities.append(DuuxHumiditySensor(coordinator, api, device))
             entities.append(DuuxBora2024TimeRemainingSensor(coordinator, api, device))
         elif sensor_type_id == DUUX_STID_BRIGHT_2:
@@ -76,6 +81,13 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
 
         entities.append(DuuxErrorSensor(coordinator, api, device))
         entities.append(DuuxConnectionTypeSensor(coordinator, api, device))
+
+        if sensor_type_id in MODE_MAPPING_STIDS:
+            entities.append(
+                DuuxModeMappingSensor(
+                    coordinator, api, device, mode_mapping_options.get(device_id)
+                )
+            )
 
     async_add_entities(entities)
 
@@ -169,7 +181,7 @@ class DuuxTVOCSensor(DuuxSensor):
             ),
         )
 
-    _TVOC_MAP = {
+    _TVOC_MAP: ClassVar[dict[int, str]] = {
         0: "healthy",
         1: "acceptable",
         2: "polluted",
@@ -216,7 +228,7 @@ class DuuxAirQualitySensor(DuuxSensor):
             ),
         )
 
-    _AQ_MAP = {
+    _AQ_MAP: ClassVar[dict[int, str]] = {
         0: "excellent",
         1: "very_good",
         2: "good",
@@ -341,3 +353,55 @@ class DuuxBright2TimeRemainingSensor(DuuxTimeRemainingSensor):
 
     def __init__(self, coordinator, api, device):
         super().__init__(coordinator, api, device, key="timerr")
+
+
+class DuuxModeMappingSensor(CoordinatorEntity, SensorEntity):
+    """Diagnostic enum sensor showing whether a heater uses a custom or default mode mapping.
+
+    Shows 'custom' or 'default' as its state; exposes the full index-to-preset
+    mapping as extra attributes so it is visible in Developer Tools and entity cards.
+    """
+
+    _attr_attribution = ATTRIBUTION
+    _attr_has_entity_name = True
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options: ClassVar[list[str]] = ["custom", "default"]
+    _attr_translation_key = "mode_mapping_source"
+    _attr_icon = "mdi:map"
+
+    def __init__(self, coordinator, api, device, device_mode_mapping):
+        super().__init__(coordinator)
+        self._device_mode_mapping = device_mode_mapping
+        self._device_mac = device["deviceId"]
+        self._sensor_type_id = device.get("sensorTypeId")
+        self._attr_unique_id = f"duux_{device['id']}_mode_mapping"
+
+        device_name = (
+            device.get("displayName")
+            or (device.get("sensorType") or {}).get("name")
+            or device.get("name")
+        )
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, str(device["id"]))},
+            manufacturer=device.get("manufacturer", "Duux"),
+            name=device_name,
+        )
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.last_update_success and (
+            self.coordinator.data or {}
+        ).get("online", True)
+
+    @property
+    def native_value(self) -> str:
+        return "default" if self._device_mode_mapping is None else "custom"
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        mapping = self._device_mode_mapping
+        if mapping is None:
+            mapping = default_mode_mapping(self._sensor_type_id)
+        mapping = {int(k): v for k, v in mapping.items()}
+        return {"mapping": {f"mode_{k}": v for k, v in mapping.items()}}

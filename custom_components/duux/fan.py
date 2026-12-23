@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import logging
-from typing import Any, Iterator
+from collections.abc import Iterator
+from typing import Any
 
 from homeassistant.components.fan import (
     FanEntity,
@@ -11,6 +12,7 @@ from homeassistant.components.fan import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util.percentage import (
@@ -23,15 +25,14 @@ from homeassistant.util.percentage import (
 from .const import (
     DOMAIN,
     DUUX_DTID_AIR_PURIFIER,
-    DUUX_FAN_TYPES,
     DUUX_DTID_FAN,
+    DUUX_FAN_TYPES,
+    DUUX_STID_BRIGHT_2,
     DUUX_STID_WHISPER_FLEX,
     DUUX_STID_WHISPER_FLEX_2,
-    DUUX_STID_BRIGHT_2,
     DUUX_STID_WHISPER_FLEX_ELIVATE,
     DUUX_STID_WHISPER_FLEX_ULTIMATE,
 )
-
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -39,6 +40,11 @@ _LOGGER = logging.getLogger(__name__)
 PRESET_MODE_NORMAL = "normal"
 PRESET_MODE_NATURAL = "natural"
 PRESET_MODE_NIGHT = "night"
+
+PRESET_READONLY_MESSAGE = (
+    "Changing the preset mode does not work yet on the Whisper Flex 2 "
+    "(the device reverts it); see issue #123"
+)
 
 
 async def async_setup_entry(
@@ -172,14 +178,11 @@ class DuuxFan(CoordinatorEntity, FanEntity):
         """Return the current preset mode."""
         mode = (self.coordinator.data or {}).get("mode")
 
-        if mode == 0:
-            return PRESET_MODE_NORMAL
-        elif mode == 1:
-            return PRESET_MODE_NATURAL
-        elif mode == 2:
-            return PRESET_MODE_NIGHT
-
-        return None
+        return {
+            0: PRESET_MODE_NORMAL,
+            1: PRESET_MODE_NATURAL,
+            2: PRESET_MODE_NIGHT,
+        }.get(mode)
 
     async def async_turn_on(
         self,
@@ -264,6 +267,21 @@ class DuuxWhisperFlexTwoFan(DuuxFan):
         self._speed_range = SPEED_RANGE_WHISPER_FLEX_2
         self._attr_preset_modes = [PRESET_MODE_NORMAL, PRESET_MODE_NATURAL]
         self._attr_speed_count = len(self._speed_range)
+
+    async def async_set_preset_mode(self, preset_mode: str) -> None:
+        """Refuse preset changes: the device silently reverts them (#123)."""
+        raise HomeAssistantError(PRESET_READONLY_MESSAGE)
+
+    async def async_turn_on(
+        self,
+        percentage: int | None = None,
+        preset_mode: str | None = None,
+        **kwargs: Any,
+    ) -> None:
+        """Turn on the fan; a preset is refused before anything is sent."""
+        if preset_mode is not None:
+            raise HomeAssistantError(PRESET_READONLY_MESSAGE)
+        await super().async_turn_on(percentage=percentage, **kwargs)
 
 
 class DuuxWhisperFlexElevateFan(DuuxFan):
@@ -448,7 +466,6 @@ class DuuxFanAutoDiscovery(DuuxFan):
 
             commands: list = trait.get("commands") or []
             cmd_template: str = commands[0] if commands else ""
-            config: dict = trait.get("config") or {}
             settings: dict = trait.get("settings") or {}
 
             for mode_group in settings.get("availableModes") or []:

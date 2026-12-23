@@ -1,39 +1,43 @@
 """Support for Duux climate devices."""
 
 import logging
-from typing import Any, Iterator
+from collections.abc import Iterator
+from typing import Any, ClassVar
 
 from homeassistant.components.climate import ClimateEntity
 from homeassistant.components.climate.const import (
-    ClimateEntityFeature,
-    HVACMode,
+    FAN_HIGH,
+    FAN_LOW,
+    FAN_MEDIUM,
     PRESET_BOOST,
     PRESET_COMFORT,
     PRESET_ECO,
-    FAN_LOW,
-    FAN_MEDIUM,
-    FAN_HIGH,
     SWING_OFF,
     SWING_ON,
+    ClimateEntityFeature,
+    HVACMode,
 )
-from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
-    DUUX_CLIMATE_TYPES,
-    DUUX_DTID_THERMOSTAT,
-    DUUX_DTID_HEATER,
-    DUUX_DTID_AIR_CONDITIONER,
+    AVAILABLE_PRESETS,
+    CONF_MODE_MAPPING,
     DOMAIN,
-    DUUX_STID_THREESIXTY_2023,
-    DUUX_STID_EDGEHEATER_V2,
+    DUUX_CLIMATE_TYPES,
+    DUUX_DTID_AIR_CONDITIONER,
+    DUUX_DTID_HEATER,
+    DUUX_DTID_THERMOSTAT,
     DUUX_STID_EDGEHEATER_2000,
     DUUX_STID_EDGEHEATER_2023_V1,
-    DUUX_STID_THREESIXTY_TWO,
+    DUUX_STID_EDGEHEATER_V2,
     DUUX_STID_NORTH,
+    DUUX_STID_THREESIXTY_2023,
+    DUUX_STID_THREESIXTY_TWO,
+    default_mode_mapping,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -49,6 +53,7 @@ async def async_setup_entry(
     api = data["api"]
     coordinators = data["coordinators"]
     devices = data["devices"]
+    mode_mapping_options = entry.options.get(CONF_MODE_MAPPING, {})
 
     entities = []
     for device in devices:
@@ -78,37 +83,55 @@ async def async_setup_entry(
                     "Your device has not been officially catagorised as supporting the climate platform."
                 )
                 _LOGGER.warning(
-                    f"It is classified as type {last_word}, so attempting to set up as a climate device.",
+                    "It is classified as type %s, so attempting to set up as a climate device.",
+                    last_word,
                 )
                 _LOGGER.warning(
                     "Please report this to the integration developer so they can update the supported device list.",
                 )
                 _LOGGER.warning(
-                    f"Required details: Device Name: {model}, Device Type ID: {device_type_id}, Sensor Type ID: {sensor_type_id}, Google Device Type: {google_type}",
+                    "Required details: Device Name: %s, Device Type ID: %s, Sensor Type ID: %s, Google Device Type: %s",
+                    model,
+                    device_type_id,
+                    sensor_type_id,
+                    google_type,
                 )
 
             else:
                 continue
 
+        # None means the user set no custom mapping for this device
+        device_mode_mapping = mode_mapping_options.get(device_id)
         # Create the appropriate climate entity based on heater type
         if sensor_type_id == DUUX_STID_THREESIXTY_2023:
-            entities.append(DuuxThreesixtyClimate(coordinator, api, device))
+            entities.append(
+                DuuxThreesixtyClimate(coordinator, api, device, device_mode_mapping)
+            )
         elif sensor_type_id == DUUX_STID_EDGEHEATER_V2:
-            entities.append(DuuxEdgeTwoClimate(coordinator, api, device))
+            entities.append(
+                DuuxEdgeTwoClimate(coordinator, api, device, device_mode_mapping)
+            )
         elif sensor_type_id in [
             DUUX_STID_EDGEHEATER_2023_V1,
             DUUX_STID_EDGEHEATER_2000,
         ]:
-            entities.append(DuuxEdgeClimate(coordinator, api, device))
+            entities.append(
+                DuuxEdgeClimate(coordinator, api, device, device_mode_mapping)
+            )
         elif sensor_type_id == DUUX_STID_THREESIXTY_TWO:
-            entities.append(DuuxThreesixtyTwoClimate(coordinator, api, device))
+            entities.append(
+                DuuxThreesixtyTwoClimate(coordinator, api, device, device_mode_mapping)
+            )
         elif sensor_type_id == DUUX_STID_NORTH:
             entities.append(DuuxNorthClimate(coordinator, api, device))
         else:
             # Fallback to generic entity for unknown types
-            entities.append(DuuxClimateAutoDiscovery(coordinator, api, device))
+            entities.append(
+                DuuxClimateAutoDiscovery(coordinator, api, device, device_mode_mapping)
+            )
             _LOGGER.warning(
-                f"Unknown heater type {sensor_type_id}, using generic entity"
+                "Unknown heater type %s, using generic entity",
+                sensor_type_id,
             )
 
     async_add_entities(entities)
@@ -117,7 +140,7 @@ async def async_setup_entry(
 class DuuxClimate(CoordinatorEntity, ClimateEntity):
     """Representation of a Duux climate device."""
 
-    def __init__(self, coordinator, api, device):
+    def __init__(self, coordinator, api, device, device_mode_mapping=None):
         """Initialize the climate device."""
         super().__init__(coordinator)
         self._api = api
@@ -127,6 +150,9 @@ class DuuxClimate(CoordinatorEntity, ClimateEntity):
         self._attr_unique_id = f"duux_{self._device_id}"
         self._attr_name = device.get("displayName") or device.get("name")
         self._attr_has_entity_name = True
+        self._supports_mode_mapping = True
+        self._custom_mode_mapping = device_mode_mapping
+        self._attr_preset_modes = [p for p in AVAILABLE_PRESETS if p]
 
         # Default temperature range (can be overridden by subclasses)
         self._attr_min_temp = 18
@@ -169,16 +195,37 @@ class DuuxClimate(CoordinatorEntity, ClimateEntity):
         return HVACMode.HEAT if power == 1 else HVACMode.OFF
 
     @property
+    def mode_mapping(self) -> dict[int, str]:
+        """Return the heat level to preset mapping, with integer keys."""
+        if self._custom_mode_mapping is None:
+            return dict(default_mode_mapping(self._device.get("sensorTypeId")))
+        return {int(k): v for k, v in self._custom_mode_mapping.items()}
+
+    @property
     def preset_mode(self):
         """Return current preset mode."""
-        # Base implementation - override in subclasses
-        return str()
+        level = (self.coordinator.data or {}).get("heatin")
+        if level is None:
+            return None
+        return self.mode_mapping.get(level)
 
     @property
     def preset_modes(self):
-        """Return available preset modes."""
-        # Base implementation - override in subclasses
-        return []
+        """Return the presets the mapping can produce."""
+        return [p for p in AVAILABLE_PRESETS if p and p in self.mode_mapping.values()]
+
+    @property
+    def extra_state_attributes(self):
+        """Expose the active mode mapping."""
+        if not self._supports_mode_mapping:
+            return None
+        return {
+            CONF_MODE_MAPPING: {
+                "is_custom": self._custom_mode_mapping is not None,
+                "mapping": {f"mode_{k}": v for k, v in self.mode_mapping.items()},
+            },
+            "raw_heatin_index": (self.coordinator.data or {}).get("heatin"),
+        }
 
     async def async_set_temperature(self, **kwargs):
         """Set new target temperature."""
@@ -209,9 +256,18 @@ class DuuxClimate(CoordinatorEntity, ClimateEntity):
         self.coordinator.async_set_updated_data(newData)
 
     async def async_set_preset_mode(self, preset_mode):
-        """Set preset mode."""
-        # Base implementation - override in subclasses
-        pass
+        """Set preset mode by sending the heat level mapped to it."""
+        level = next(
+            (k for k, v in self.mode_mapping.items() if v == preset_mode), None
+        )
+        if level is None:
+            raise ValueError(f"No heat level is mapped to preset: {preset_mode}")
+        await self.hass.async_add_executor_job(
+            self._api.set_mode, self._device_mac, str(level)
+        )
+        new_data = dict(self.coordinator.data)
+        new_data["heatin"] = level
+        self.coordinator.async_set_updated_data(new_data)
 
     @property
     def should_poll(self):
@@ -222,7 +278,7 @@ class DuuxClimate(CoordinatorEntity, ClimateEntity):
     def available(self):
         """Return if entity is available."""
         return self.coordinator.last_update_success and (
-                self.coordinator.data or {}
+            self.coordinator.data or {}
         ).get("online", True)
 
     async def async_added_to_hass(self):
@@ -255,35 +311,37 @@ class DuuxNorthClimate(DuuxClimate):
     values. Night-mode is still a separate switch entity.
     """
 
-    _MODE_TO_HVAC = {
+    _MODE_TO_HVAC: ClassVar[dict] = {
         1: HVACMode.COOL,
         3: HVACMode.DRY,
         4: HVACMode.FAN_ONLY,
     }
-    _HVAC_TO_MODE = {v: k for k, v in _MODE_TO_HVAC.items()}
+    _HVAC_TO_MODE: ClassVar[dict] = {v: k for k, v in _MODE_TO_HVAC.items()}
 
     FAN_LOW = FAN_LOW
     FAN_MEDIUM = FAN_MEDIUM
     FAN_HIGH = FAN_HIGH
-    _FAN_RAW_TO_MODE = {1: FAN_LOW, 2: FAN_MEDIUM, 3: FAN_HIGH}
-    _FAN_MODE_TO_RAW = {v: k for k, v in _FAN_RAW_TO_MODE.items()}
+    _FAN_RAW_TO_MODE: ClassVar[dict] = {1: FAN_LOW, 2: FAN_MEDIUM, 3: FAN_HIGH}
+    _FAN_MODE_TO_RAW: ClassVar[dict] = {v: k for k, v in _FAN_RAW_TO_MODE.items()}
 
     SWING_OFF = SWING_OFF
     SWING_ON = SWING_ON
 
     def __init__(self, coordinator, api, device):
         """Initialize the North climate device."""
+        # North has no heating presets, so the mode mapping does not apply.
         super().__init__(coordinator, api, device)
+        self._supports_mode_mapping = False
         # The Traits schema says 18-30; the real app shows 16-31 instead.
         self._attr_min_temp = 16
         self._attr_max_temp = 31
         self._attr_target_temperature_step = 1
         self._attr_supported_features = (
-                ClimateEntityFeature.TARGET_TEMPERATURE
-                | ClimateEntityFeature.FAN_MODE
-                | ClimateEntityFeature.SWING_MODE
-                | ClimateEntityFeature.TURN_OFF
-                | ClimateEntityFeature.TURN_ON
+            ClimateEntityFeature.TARGET_TEMPERATURE
+            | ClimateEntityFeature.FAN_MODE
+            | ClimateEntityFeature.SWING_MODE
+            | ClimateEntityFeature.TURN_OFF
+            | ClimateEntityFeature.TURN_ON
         )
         # Override base class's HEAT based modes: no heating function,
         # use Cool/Dry/Fan-only instead.
@@ -350,7 +408,11 @@ class DuuxNorthClimate(DuuxClimate):
     @property
     def swing_mode(self):
         """Return current louver swing state."""
-        return self.SWING_ON if (self.coordinator.data or {}).get("tilt") == 1 else self.SWING_OFF
+        return (
+            self.SWING_ON
+            if (self.coordinator.data or {}).get("tilt") == 1
+            else self.SWING_OFF
+        )
 
     async def async_set_swing_mode(self, swing_mode):
         """Turn louver swing on/off."""
@@ -366,9 +428,11 @@ class DuuxNorthClimate(DuuxClimate):
 class DuuxClimateAutoDiscovery(DuuxClimate):
     """Duux climate autodiscovery."""
 
-    def __init__(self, coordinator, api, device):
+    def __init__(self, coordinator, api, device, device_mode_mapping=None):
         """Initialize the climate device."""
-        super().__init__(coordinator, api, device)
+        super().__init__(coordinator, api, device, device_mode_mapping)
+        # Presets come from the device's own mode list, not the heat level.
+        self._supports_mode_mapping = False
         self._presets = self.presets_discovery()
 
     def presets_discovery(self):
@@ -466,9 +530,7 @@ class DuuxClimateAutoDiscovery(DuuxClimate):
 
     async def async_set_preset_mode(self, preset_mode):
         """Set preset mode."""
-        preset = next(
-            (p for p in self._presets if p["name"] == preset_mode), None
-        )
+        preset = next((p for p in self._presets if p["name"] == preset_mode), None)
         if preset is None:
             _LOGGER.warning(
                 "%s: unknown preset mode '%s'", self._attr_name, preset_mode
@@ -502,9 +564,9 @@ class DuuxThreesixtyBase(DuuxClimateAutoDiscovery):
     PRESET_HIGH = PRESET_BOOST
     PRESET_MID = PRESET_COMFORT
 
-    def __init__(self, coordinator, api, device):
+    def __init__(self, coordinator, api, device, device_mode_mapping=None):
         """Initialize the Threesixty climate device."""
-        super().__init__(coordinator, api, device)
+        super().__init__(coordinator, api, device, device_mode_mapping)
         # Temperature range for Threesixty
         self._attr_min_temp = 18
         self._attr_max_temp = 30
@@ -524,6 +586,12 @@ class DuuxThreesixtyBase(DuuxClimateAutoDiscovery):
 class DuuxThreesixtyClimate(DuuxThreesixtyBase):
     """Duux Threesixty 2023 heater."""
 
+    def __init__(self, coordinator, api, device, device_mode_mapping=None):
+        """Initialize the Threesixty 2023 climate device."""
+        super().__init__(coordinator, api, device, device_mode_mapping)
+        self._attr_min_temp = 5
+        self._attr_max_temp = 30
+
 
 class DuuxThreesixtyTwoClimate(DuuxThreesixtyBase):
     """Duux Threesixty Two 2022 heater."""
@@ -536,37 +604,12 @@ class DuuxEdgeTwoClimate(DuuxClimate):
     PRESET_BOOST = PRESET_BOOST
     PRESET_HIGH = PRESET_COMFORT
 
-    def __init__(self, coordinator, api, device):
+    def __init__(self, coordinator, api, device, device_mode_mapping=None):
         """Initialize the Edge climate device."""
-        super().__init__(coordinator, api, device)
+        super().__init__(coordinator, api, device, device_mode_mapping)
         # Temperature range for Edge heater
         self._attr_min_temp = 5
         self._attr_max_temp = 36
-
-    @property
-    def preset_modes(self):
-        """Return available preset modes."""
-        return [self.PRESET_LOW, self.PRESET_HIGH, self.PRESET_BOOST]
-
-    @property
-    def preset_mode(self):
-        """Return current preset mode."""
-        mode = (self.coordinator.data or {}).get("heatin", self.PRESET_LOW)
-        mode_map = {1: self.PRESET_LOW, 2: self.PRESET_HIGH, 3: self.PRESET_BOOST}
-        return mode_map.get(mode)
-
-    async def async_set_preset_mode(self, preset_mode):
-        """Set preset mode."""
-        mode_map = {self.PRESET_LOW: "1", self.PRESET_HIGH: "2", self.PRESET_BOOST: "3"}
-
-        mode = mode_map.get(preset_mode, 1)
-
-        await self.hass.async_add_executor_job(
-            self._api.set_mode, self._device_mac, mode
-        )
-        newData = self.coordinator.data
-        newData["heatin"] = int(mode)
-        self.coordinator.async_set_updated_data(newData)
 
 
 class DuuxEdgeClimate(DuuxClimate):
@@ -575,40 +618,9 @@ class DuuxEdgeClimate(DuuxClimate):
     PRESET_LOW = PRESET_ECO
     PRESET_HIGH = PRESET_COMFORT
 
-    def __init__(self, coordinator, api, device):
+    def __init__(self, coordinator, api, device, device_mode_mapping=None):
         """Initialize the Edge climate device."""
-        super().__init__(coordinator, api, device)
+        super().__init__(coordinator, api, device, device_mode_mapping)
         # Temperature range for Edge heater
         self._attr_min_temp = 5
         self._attr_max_temp = 36
-
-    @property
-    def preset_modes(self):
-        """Return available preset modes."""
-        return [self.PRESET_LOW, self.PRESET_HIGH]
-
-    @property
-    def preset_mode(self):
-        """Return current preset mode."""
-        mode = (self.coordinator.data or {}).get("heatin", self.PRESET_LOW)
-        mode_map = {
-            1: self.PRESET_LOW,
-            2: self.PRESET_HIGH,
-        }
-        return mode_map.get(mode)
-
-    async def async_set_preset_mode(self, preset_mode):
-        """Set preset mode."""
-        mode_map = {
-            self.PRESET_LOW: "1",
-            self.PRESET_HIGH: "2",
-        }
-
-        mode = mode_map.get(preset_mode, 1)
-
-        await self.hass.async_add_executor_job(
-            self._api.set_mode, self._device_mac, mode
-        )
-        newData = self.coordinator.data
-        newData["heatin"] = int(mode)
-        self.coordinator.async_set_updated_data(newData)

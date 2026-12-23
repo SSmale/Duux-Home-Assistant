@@ -2,6 +2,85 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.20.1](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.20.0...v2.20.1) (2026-12-23)
+
+* put the Whisper Flex 2 preset note under Whisper Flex 2 ([679d9b9](https://github.com/SSmale/Duux-Home-Assistant/commit/679d9b9f5d9e7c542c098e0568f77deea0b72365))
+
+### Fixed
+
+* block preset changes on Whisper Flex 2 until they work ([#123](https://github.com/SSmale/Duux-Home-Assistant/issues/123)) ([e896936](https://github.com/SSmale/Duux-Home-Assistant/commit/e896936554eb2bdef8bce0fbf9dfaa71f838f363))
+* block preset changes on Whisper Flex 2 until they work ([#171](https://github.com/SSmale/Duux-Home-Assistant/issues/171)) ([07fd8a1](https://github.com/SSmale/Duux-Home-Assistant/commit/07fd8a1e25cf699fc2fea38cbafea2b443dd3f31)), references [#123](https://github.com/SSmale/Duux-Home-Assistant/issues/123)
+
+## [2.20.0](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.19.0...v2.20.0) (2026-12-23)
+
+* adds a mock Duux server for local testing ([a9b4e8a](https://github.com/SSmale/Duux-Home-Assistant/commit/a9b4e8a5229909079ea417c7df48ab7780dec701))
+* merge master into mock server branch ([a728421](https://github.com/SSmale/Duux-Home-Assistant/commit/a728421e56fe1d9638e5fa6f5d7a04801e94c666))
+
+### Added
+
+* add Edge heater 2000 mock device and harden the mock server ([b1b8adb](https://github.com/SSmale/Duux-Home-Assistant/commit/b1b8adbb62fc682060b37bb061081d27a2944a6b))
+* mock Duux server for testing without a device ([c986284](https://github.com/SSmale/Duux-Home-Assistant/commit/c986284544df01df53d7381ad257c64d9821af77))
+
+## [2.19.0](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.18.0...v2.19.0) (2026-12-23)
+
+* add manual mutation testing with mutmut ([#170](https://github.com/SSmale/Duux-Home-Assistant/issues/170)) ([375ed98](https://github.com/SSmale/Duux-Home-Assistant/commit/375ed98c67ca9f8e7f20cf2d59af8a8eae3122bd)), references [#113](https://github.com/SSmale/Duux-Home-Assistant/issues/113)
+* add mutation testing with mutmut and tests for surviving mutants ([38d0651](https://github.com/SSmale/Duux-Home-Assistant/commit/38d0651f2ffa1cf81b911e5a5f99371bd4c6703b))
+* add ruff, pre-commit and a lint CI job ([a65ed35](https://github.com/SSmale/Duux-Home-Assistant/commit/a65ed35ac463956b7edbd3c447269530793e1c65))
+* add ruff, pre-commit and a lint CI job ([#169](https://github.com/SSmale/Duux-Home-Assistant/issues/169)) ([38ad18c](https://github.com/SSmale/Duux-Home-Assistant/commit/38ad18c0a52c98bdc4c4eb38c210d7dd66ba854b)), references [#118](https://github.com/SSmale/Duux-Home-Assistant/issues/118)
+* add weekly and on-demand mutation test workflow ([e60b51c](https://github.com/SSmale/Duux-Home-Assistant/commit/e60b51cb293137f263ddc372f73d9be09a9cdfa7))
+* adds ruff and config ([b4336b5](https://github.com/SSmale/Duux-Home-Assistant/commit/b4336b587e13a0ef6a405e7544b1bacd417a7807))
+* aligns versions ([7fac36c](https://github.com/SSmale/Duux-Home-Assistant/commit/7fac36ce8118d712195087fbb94b210c55cf8e36))
+* fix ([57778f4](https://github.com/SSmale/Duux-Home-Assistant/commit/57778f47af8d904f6f5cbe00d6ac0a6bc3659eda))
+* fix ([b626ed2](https://github.com/SSmale/Duux-Home-Assistant/commit/b626ed2b4b6053127a221c67b24f8b94a4663024))
+* fix mutation testing CI wording in README ([5645169](https://github.com/SSmale/Duux-Home-Assistant/commit/56451696784ca4d3840ad7820532eb4faea6892a))
+* getting the config flow to auto reload the integration ([dada8d7](https://github.com/SSmale/Duux-Home-Assistant/commit/dada8d724aaed812279544520e1c328ebdd3531f))
+* merge master and fix ruff findings ([a8afe18](https://github.com/SSmale/Duux-Home-Assistant/commit/a8afe185d45a360861f8d18505d3841c202246b6))
+* merge master into feat/config-flows ([a3ed0ee](https://github.com/SSmale/Duux-Home-Assistant/commit/a3ed0ee8ab792d6477a40ab40ec6669388854fc6))
+* merge master into feat/config-flows ([22bcaf7](https://github.com/SSmale/Duux-Home-Assistant/commit/22bcaf7277579fda96dc4bfe5f2b3a22671c8b4c))
+* merge master into pre-118 ([7a79ab7](https://github.com/SSmale/Duux-Home-Assistant/commit/7a79ab7ac3fee6a89ddbbfdff320ac4203913ba6))
+
+### Added
+
+* adds the ability for the use to set the order of the mapping ([#92](https://github.com/SSmale/Duux-Home-Assistant/issues/92)) ([30cb20a](https://github.com/SSmale/Duux-Home-Assistant/commit/30cb20a3f4197aa88f2630cb9a93f572cef9515d)), closes [#28](https://github.com/SSmale/Duux-Home-Assistant/issues/28)
+* adds the parts to allow the flow to work ([645b34a](https://github.com/SSmale/Duux-Home-Assistant/commit/645b34aa32aae3676fe40c4e42ed8453ac63b2cb))
+* initial work to allow the user to pick their own config for the heat level ([def9124](https://github.com/SSmale/Duux-Home-Assistant/commit/def9124ae253fe9aa05a34c62a68d7b05724d458))
+* let users map each Edge heater's heat levels to presets ([9709e88](https://github.com/SSmale/Duux-Home-Assistant/commit/9709e8803a8785fe059e7f264519509e6977ef5f)), references [#92](https://github.com/SSmale/Duux-Home-Assistant/issues/92)
+
+### Fixed
+
+* key diagnostics mode mappings by position, not device id ([d31cfbd](https://github.com/SSmale/Duux-Home-Assistant/commit/d31cfbd9a8786b778d7f9021e3c00bb1e9f44738))
+* merge issues ([ece6f3b](https://github.com/SSmale/Duux-Home-Assistant/commit/ece6f3beb63338bae6ffa4b14d21fdb5725bc90a))
+* removes invalid key in manifest ([4b045f4](https://github.com/SSmale/Duux-Home-Assistant/commit/4b045f4c93301bbfa45762409d646988d6818cab))
+
+## [2.18.0](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.8...v2.18.0) (2026-12-22)
+
+### Added
+
+* swing and tilt switches for the Whisper Flex ([02e08b8](https://github.com/SSmale/Duux-Home-Assistant/commit/02e08b8d606cb6e8bb7c1ccff797ce433c678faa)), references [#125](https://github.com/SSmale/Duux-Home-Assistant/issues/125)
+* swing and tilt switches for the Whisper Flex ([#168](https://github.com/SSmale/Duux-Home-Assistant/issues/168)) ([4103cdc](https://github.com/SSmale/Duux-Home-Assistant/commit/4103cdc4ebee2766136be97144751f794c4be852)), references [#125](https://github.com/SSmale/Duux-Home-Assistant/issues/125)
+
+## [2.17.8](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.7...v2.17.8) (2026-12-22)
+
+* label issues from templates and add a PR template ([1bf8924](https://github.com/SSmale/Duux-Home-Assistant/commit/1bf8924319e814e969bb97298be86b3b30137623))
+* label issues from templates and add a PR template ([#167](https://github.com/SSmale/Duux-Home-Assistant/issues/167)) ([e2d0d58](https://github.com/SSmale/Duux-Home-Assistant/commit/e2d0d580dd93e0a893614530325bc428e0798893))
+* **release:** 2.17.2-pre-140.1 [skip ci] ([131fabc](https://github.com/SSmale/Duux-Home-Assistant/commit/131fabcd02c8a3e97cb235815d7fff9455748542))
+* removes request requirement ([9db164d](https://github.com/SSmale/Duux-Home-Assistant/commit/9db164db274817378b4cca3407091f5720861b17))
+
+### Fixed
+
+* set min_temp to 5 for Duux Threesixty 2023 ([#140](https://github.com/SSmale/Duux-Home-Assistant/issues/140)) ([202ee77](https://github.com/SSmale/Duux-Home-Assistant/commit/202ee7717d4a3f1f5837b3fffa00873455c3381d))
+
+## [2.17.7](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.6...v2.17.7) (2026-12-22)
+
+* regenerate README device list for original Bora ([a028c47](https://github.com/SSmale/Duux-Home-Assistant/commit/a028c47dcf78bb401d161888e5937866e12c7c67))
+
+### Fixed
+
+* only expose child lock switch on original Bora ([57817d3](https://github.com/SSmale/Duux-Home-Assistant/commit/57817d3d82896f5ac26c0423976946283693f365))
+* only expose child lock switch on original Bora ([#163](https://github.com/SSmale/Duux-Home-Assistant/issues/163)) ([2e3352b](https://github.com/SSmale/Duux-Home-Assistant/commit/2e3352b0d45941725565bf49f3cb2d7d7c1abe7b)), closes [#162](https://github.com/SSmale/Duux-Home-Assistant/issues/162), references [#162](https://github.com/SSmale/Duux-Home-Assistant/issues/162)
+* restore cleaning mode switch on original Bora ([69da856](https://github.com/SSmale/Duux-Home-Assistant/commit/69da85694b23f4c880bab99c6bb12bf814a64e6f))
+* restore cleaning mode switch on original Bora ([#166](https://github.com/SSmale/Duux-Home-Assistant/issues/166)) ([8ecfdfc](https://github.com/SSmale/Duux-Home-Assistant/commit/8ecfdfc29e2b4b37ca7b452b34649e958671a6cf)), references [#163](https://github.com/SSmale/Duux-Home-Assistant/issues/163)
+
 ## [2.17.6](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.17.5...v2.17.6) (2026-12-21)
 
 * cover device list script and unrecognised-device load path ([f6d4095](https://github.com/SSmale/Duux-Home-Assistant/commit/f6d409512e00ab5ccec670845da5e4bebb313bde))
@@ -451,6 +530,12 @@ All notable changes to this project will be documented in this file.
 * [ ] Add sensor entities for power consumption
 * [ ] Local API support (if available)
 * [ ] Energy dashboard integration
+
+
+
+
+
+
 
 
 
