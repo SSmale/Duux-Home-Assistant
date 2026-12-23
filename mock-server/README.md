@@ -25,7 +25,7 @@ DUUX_API_BASE_URL=http://localhost:3000 hass -c config
 ```
 
 For Home Assistant in Docker, add `-e DUUX_API_BASE_URL=http://host.docker.internal:3000`
-(or the host's address). Then add the Duux integration with any email and password.
+(or the host's address). The compose file publishes the port on 127.0.0.1 only; use `go run .` or edit the port mapping if Home Assistant runs on another machine. Then add the Duux integration with any email and password.
 Check it works: switch a device off in Home Assistant, then `curl localhost:3000/smarthome/sensors`
 shows `"power": 0` for it.
 
@@ -34,7 +34,7 @@ shows `"power": 0` for it.
 Built from the integration's own `fixtures/devices.json` (synthetic: ids `AA:00:00:00:00:NN`,
 no real devices, emails or tokens). Duux does not publish its data, so values (temperatures,
 humidity, timers, ...) are invented but follow the fields each platform reads. The original Bora
-(`sensorTypeId` 52) is added here only; its fields are copied from the Bora 2024 and are a guess.
+(`sensorTypeId` 52) and the Edge heater 2000 (`sensorTypeId` 33) are added here only; their fields are guesses (Bora: copied from the Bora 2024; Edge 2000: from the other Edge heaters).
 Keep any new fixture free of personal data: this repository is public.
 
 ## Tests

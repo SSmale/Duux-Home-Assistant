@@ -60,7 +60,7 @@ func (s *server) command(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Command string `json:"command"`
 	}
-	if json.NewDecoder(r.Body).Decode(&body) != nil {
+	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body) != nil {
 		writeJSON(w, 400, map[string]any{"error": "invalid body"})
 		return
 	}

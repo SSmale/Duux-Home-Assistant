@@ -377,6 +377,29 @@
           "timer": 0
         }
       }
+    },
+    {
+      "id": 100015,
+      "deviceId": "AA:00:00:00:00:15",
+      "name": "DUUX.EDGE2000.100015",
+      "displayName": "Edge heater 2000",
+      "sensorTypeId": 33,
+      "online": true,
+      "connectionType": "mqtt",
+      "connectionUpdateDate": "2026-01-28T07:10:00.000Z",
+      "sensorType": {
+        "type": 51,
+        "name": "DUUX Edge heater 2000",
+        "googleDeviceType": "action.devices.types.HEATER"
+      },
+      "latestData": {
+        "fullData": {
+          "power": 1,
+          "sp": 21,
+          "temp": 19,
+          "heatin": 2
+        }
+      }
     }
   ]
 }

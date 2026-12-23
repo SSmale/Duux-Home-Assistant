@@ -87,3 +87,12 @@ func TestBadCommand400(t *testing.T) {
 		t.Fatalf("got %d", r.StatusCode)
 	}
 }
+
+func TestOversizedBody400(t *testing.T) {
+	ts := newTestServer(t)
+	defer ts.Close()
+	big := `{"command":"` + strings.Repeat("a", 8192) + `"}`
+	if r := post(t, ts.URL+"/sensor/AA:00:00:00:00:01/commands", big); r.StatusCode != 400 {
+		t.Fatalf("got %d", r.StatusCode)
+	}
+}
