@@ -121,7 +121,7 @@ async def test_whisper_flex_set_preset_mode_natural(
 
     await entity.async_set_preset_mode("natural")
 
-    mock_api.set_mode.assert_called_once_with(device["deviceId"], 1)
+    mock_api.set_fan_mode.assert_called_once_with(device["deviceId"], 1)
     assert entity.preset_mode == "natural"
     assert coordinator.data["mode"] == 1
 
@@ -259,7 +259,7 @@ async def test_whisper_flex_two_set_preset_mode_is_blocked(
     with pytest.raises(HomeAssistantError, match="#123"):
         await entity.async_set_preset_mode("natural")
 
-    mock_api.set_mode.assert_not_called()
+    mock_api.set_fan_mode.assert_not_called()
     assert entity.preset_mode == before
 
 
@@ -271,7 +271,7 @@ async def test_whisper_flex_two_turn_on_with_preset_is_blocked(
     with pytest.raises(HomeAssistantError, match="#123"):
         await entity.async_turn_on(preset_mode="natural")
 
-    mock_api.set_mode.assert_not_called()
+    mock_api.set_fan_mode.assert_not_called()
     mock_api.set_power.assert_not_called()
 
 
@@ -284,7 +284,7 @@ async def test_whisper_flex_two_turn_on_without_preset_works(
 
     mock_api.set_power.assert_called_once()
     mock_api.set_speed.assert_called_once()
-    mock_api.set_mode.assert_not_called()
+    mock_api.set_fan_mode.assert_not_called()
 
 
 # ---------------------------------------------------------------------------
@@ -313,7 +313,7 @@ async def test_whisper_flex_ultimate_set_preset_mode_night(
 
     await entity.async_set_preset_mode("night")
 
-    mock_api.set_mode.assert_called_once_with(device["deviceId"], 2)
+    mock_api.set_fan_mode.assert_called_once_with(device["deviceId"], 2)
     assert entity.preset_mode == "night"
 
 

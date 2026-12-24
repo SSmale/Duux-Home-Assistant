@@ -130,6 +130,11 @@ class DuuxAPI:
         mode_val = max(1, min(3, int(mode)))
         return self.send_command(device_mac, f"tune set heating {mode_val}")
 
+    def set_fan_mode(self, device_mac, mode):
+        """Set fan mode (0=Normal, 1=Natural, 2=Night)."""
+        mode_val = max(0, min(2, int(mode)))
+        return self.send_command(device_mac, f"tune set mode {mode_val}")
+
     def set_dry_mode(self, device_mac, mode):
         """Set dryer mode (0=Auto, 1=Continuous)."""
         mode_val = max(0, min(1, int(mode)))
