@@ -10,7 +10,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from custom_components.duux import const
-from custom_components.duux.duux_api import DuuxAPI
+from custom_components.duux.duux_api import REQUEST_TIMEOUT, DuuxAPI
 
 
 def make_response(payload=None, status_code=200, raise_exc=None):
@@ -77,13 +77,63 @@ def test_get_devices_returns_list(api, devices_fixture):
     devices = api.get_devices()
 
     assert devices == devices_fixture
-    api.session.get.assert_called_once_with(f"{const.API_BASE_URL}{const.API_SENSORS}")
+    api.session.get.assert_called_once_with(
+        f"{const.API_BASE_URL}{const.API_SENSORS}", timeout=REQUEST_TIMEOUT
+    )
 
 
-def test_get_devices_on_error_returns_empty_list(api):
-    api.session.get.side_effect = Exception("network error")
+def test_get_devices_raises_on_error(api):
+    api.session.get.side_effect = ConnectionError("network error")
 
-    assert api.get_devices() == []
+    with pytest.raises(ConnectionError):
+        api.get_devices()
+
+
+def expired():
+    return make_response(status_code=401, raise_exc=RuntimeError("401"))
+
+
+def test_get_devices_logs_in_again_when_token_rejected(api, devices_fixture):
+    api.token = "old"
+    api.session.get.side_effect = [expired(), make_response({"data": devices_fixture})]
+    api.session.post.return_value = make_response({"token": "new"})
+
+    assert api.get_devices() == devices_fixture
+    assert api.token == "new"
+    api.session.post.assert_called_once()
+    # The expired token must not be sent with the login request.
+    assert api.session.post.call_args.kwargs["headers"] == {"Authorization": None}
+
+
+def test_rejected_login_is_not_retried_on_every_poll(api):
+    api.token = "old"
+    api.session.get.return_value = expired()
+    api.session.post.return_value = expired()
+
+    for _ in range(3):
+        with pytest.raises(RuntimeError):
+            api.get_devices()
+
+    api.session.post.assert_called_once()
+
+
+def test_relogin_skipped_when_another_thread_already_did_it(api):
+    api.token = "new"
+
+    assert api._relogin("old") is True
+    api.session.post.assert_not_called()
+
+
+def test_send_command_logs_in_again_when_token_rejected(api):
+    api.token = "old"
+    api.session.post.side_effect = [
+        expired(),
+        make_response({"token": "new"}),
+        make_response({"ok": True}),
+    ]
+
+    assert api.send_command("AA:BB:CC", "tune set power 01") is True
+    assert api.session.post.call_count == 3
 
 
 def test_get_device_status_merges_online_and_connection_type(api):
@@ -167,7 +217,7 @@ def test_send_command_posts_correct_url_and_payload(api):
         "{deviceMac}", "AA:BB:CC"
     )
     api.session.post.assert_called_once_with(
-        expected_url, json={"command": "tune set sp 24"}
+        expected_url, json={"command": "tune set sp 24"}, timeout=REQUEST_TIMEOUT
     )
 
 
