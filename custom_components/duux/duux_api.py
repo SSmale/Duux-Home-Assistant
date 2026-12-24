@@ -65,6 +65,7 @@ class DuuxAPI:
                     return {
                         "online": device.get("online", True),
                         "connectionType": connection_type,
+                        "connectionUpdateDate": device.get("connectionUpdateDate"),
                     }
 
                 data = latest_data.get("fullData")
@@ -72,11 +73,13 @@ class DuuxAPI:
                     return {
                         "online": device.get("online", True),
                         "connectionType": connection_type,
+                        "connectionUpdateDate": device.get("connectionUpdateDate"),
                     }
 
                 data_copy = data.copy()
                 data_copy["online"] = device.get("online", True)
                 data_copy["connectionType"] = connection_type
+                data_copy["connectionUpdateDate"] = device.get("connectionUpdateDate")
                 return data_copy
         return {}
 

@@ -47,21 +47,21 @@ def test_error_binary_sensor_off_when_err_is_null(make_coordinator, mock_api):
 
 
 # ---------------------------------------------------------------------------
-# DuuxConnectivitySensor -- reads from the device envelope, not coordinator.data
+# DuuxConnectivitySensor -- reads the envelope fields merged into coordinator.data
 # ---------------------------------------------------------------------------
 
+DEVICE = {"id": 1, "deviceId": "AA:BB", "displayName": "Heater", "online": True}
 
-def test_connectivity_sensor_reflects_device_online_flag(make_coordinator, mock_api):
-    device = {
-        "id": 1,
-        "deviceId": "AA:BB",
-        "displayName": "Heater",
-        "online": True,
-        "connectionType": "mqtt",
-        "connectionUpdateDate": "2026-01-01T00:00:00Z",
-    }
-    coordinator = make_coordinator({})
-    entity = DuuxConnectivitySensor(coordinator, mock_api, device)
+
+def test_connectivity_sensor_reflects_online_flag(make_coordinator, mock_api):
+    coordinator = make_coordinator(
+        {
+            "online": True,
+            "connectionType": "mqtt",
+            "connectionUpdateDate": "2026-01-01T00:00:00Z",
+        }
+    )
+    entity = DuuxConnectivitySensor(coordinator, mock_api, DEVICE)
 
     assert entity.is_on is True
     assert entity.extra_state_attributes == {
@@ -70,18 +70,28 @@ def test_connectivity_sensor_reflects_device_online_flag(make_coordinator, mock_
     }
 
 
-def test_connectivity_sensor_off_when_device_offline(make_coordinator, mock_api):
-    device = {"id": 1, "deviceId": "AA:BB", "displayName": "Heater", "online": False}
-    coordinator = make_coordinator({})
-    entity = DuuxConnectivitySensor(coordinator, mock_api, device)
+def test_connectivity_sensor_updates_after_poll(make_coordinator, mock_api):
+    """The device going offline after setup must show up on the next poll."""
+    coordinator = make_coordinator({"online": True, "connectionType": "mqtt"})
+    entity = DuuxConnectivitySensor(coordinator, mock_api, DEVICE)
+    entity.async_write_ha_state = lambda: None
+
+    coordinator.data = {
+        "online": False,
+        "connectionType": "tcp",
+        "connectionUpdateDate": "2026-01-02T00:00:00Z",
+    }
+    entity._handle_coordinator_update()
 
     assert entity.is_on is False
+    assert entity.extra_state_attributes == {
+        "last_seen": "2026-01-02T00:00:00Z",
+        "connection_type": "tcp",
+    }
 
 
 def test_connectivity_sensor_off_when_online_key_missing(make_coordinator, mock_api):
-    device = {"id": 1, "deviceId": "AA:BB", "displayName": "Heater"}
-    coordinator = make_coordinator({})
-    entity = DuuxConnectivitySensor(coordinator, mock_api, device)
+    entity = DuuxConnectivitySensor(make_coordinator({}), mock_api, DEVICE)
 
     assert entity.is_on is False
 
