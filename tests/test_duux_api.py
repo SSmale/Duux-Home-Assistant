@@ -198,6 +198,10 @@ def test_send_command_http_error_returns_false(api):
         ("set_mode", (2,), "tune set heating 2"),
         ("set_mode", (0,), "tune set heating 1"),  # clamps to min 1
         ("set_mode", (99,), "tune set heating 3"),  # clamps to max 3
+        ("set_fan_mode", (0,), "tune set mode 0"),
+        ("set_fan_mode", (1,), "tune set mode 1"),
+        ("set_fan_mode", (2,), "tune set mode 2"),
+        ("set_fan_mode", (99,), "tune set mode 2"),  # clamps to max 2
         ("set_dry_mode", (1,), "tune set mode 1"),
         ("set_fan", (0,), "tune set fan 0"),
         ("set_ionizer", (True,), "tune set ion 1"),
