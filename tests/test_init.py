@@ -11,6 +11,7 @@ from typing import ClassVar
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
 from custom_components.duux import (
@@ -105,6 +106,20 @@ async def test_async_setup_entry_no_devices_returns_false(fake_hass):
         result = await async_setup_entry(fake_hass, entry)
 
     assert result is False
+
+
+async def test_async_setup_entry_retries_when_duux_unreachable(fake_hass):
+    entry = FakeConfigEntry(data={"email": "x@example.com", "password": "y"})
+
+    with (
+        patch("custom_components.duux.DuuxAPI.login", return_value=True),
+        patch(
+            "custom_components.duux.DuuxAPI.get_devices",
+            side_effect=ConnectionError("down"),
+        ),
+        pytest.raises(ConfigEntryNotReady),
+    ):
+        await async_setup_entry(fake_hass, entry)
 
 
 async def test_async_setup_entry_warns_on_unrecognised_device(fake_hass):
@@ -262,6 +277,22 @@ async def test_coordinator_update_data_returns_api_payload(fake_hass):
 async def test_coordinator_update_data_wraps_errors_in_update_failed(fake_hass):
     api = MagicMock()
     api.get_device_status.side_effect = RuntimeError("connection reset")
+
+    coordinator = DuuxDataUpdateCoordinator(
+        fake_hass,
+        api=api,
+        device_id="AA:BB",
+        device_name="Test Device",
+        config_entry=MagicMock(),
+    )
+
+    with pytest.raises(UpdateFailed):
+        await coordinator._async_update_data()
+
+
+async def test_coordinator_update_fails_when_device_missing(fake_hass):
+    api = MagicMock()
+    api.get_device_status.return_value = {}
 
     coordinator = DuuxDataUpdateCoordinator(
         fake_hass,
