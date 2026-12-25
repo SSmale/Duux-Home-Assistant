@@ -96,3 +96,35 @@ func TestOversizedBody400(t *testing.T) {
 		t.Fatalf("got %d", r.StatusCode)
 	}
 }
+
+func TestConnectionHookChangesEnvelope(t *testing.T) {
+	ts := newTestServer(t)
+	defer ts.Close()
+	mac := "AA:00:00:00:00:01"
+	r := post(t, ts.URL+"/mock/"+mac+"/connection", `{"online": false, "connectionType": "tcp"}`)
+	if r.StatusCode != 200 {
+		t.Fatalf("status %d", r.StatusCode)
+	}
+	g, _ := http.Get(ts.URL + "/smarthome/sensors")
+	var out struct {
+		Data []map[string]any `json:"data"`
+	}
+	json.NewDecoder(g.Body).Decode(&out)
+	for _, d := range out.Data {
+		if d["deviceId"] == mac {
+			if d["online"] != false || d["connectionType"] != "tcp" {
+				t.Fatalf("not applied: %v", d)
+			}
+			return
+		}
+	}
+	t.Fatal("device missing")
+}
+
+func TestConnectionHookUnknownDevice404(t *testing.T) {
+	ts := newTestServer(t)
+	defer ts.Close()
+	if r := post(t, ts.URL+"/mock/nope/connection", `{"online": false}`); r.StatusCode != 404 {
+		t.Fatalf("status %d", r.StatusCode)
+	}
+}

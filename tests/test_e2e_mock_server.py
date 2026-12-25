@@ -68,6 +68,10 @@ class MockServer:
             self.proc.wait()
             self.proc = None
 
+    def set_connection(self, mac, **fields):
+        r = requests.post(f"{self.url}/mock/{mac}/connection", json=fields, timeout=2)
+        r.raise_for_status()
+
     def devices(self):
         return requests.get(f"{self.url}/smarthome/sensors", timeout=2).json()["data"]
 
@@ -135,8 +139,23 @@ async def test_connected_sensor_follows_polls(server, api, fake_hass):
     entity.async_write_ha_state = MagicMock()
 
     assert entity.is_on is True
-    assert "last_seen" in entity.extra_state_attributes
     assert entity.extra_state_attributes["connection_type"] == device["connectionType"]
+
+    server.set_connection(
+        device["deviceId"],
+        online=False,
+        connectionType="tcp",
+        connectionUpdateDate="2030-01-02T03:04:05Z",
+    )
+    coordinator.data = await coordinator._async_update_data()
+    entity._handle_coordinator_update()
+
+    assert entity.is_on is False
+    assert entity.extra_state_attributes == {
+        "last_seen": "2030-01-02T03:04:05Z",
+        "connection_type": "tcp",
+    }
+    entity.async_write_ha_state.assert_called_once()
 
 
 # --- PR #174: outage -> unavailable, recovery, unreachable at setup ----------
