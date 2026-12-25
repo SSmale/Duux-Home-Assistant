@@ -89,6 +89,7 @@ class DuuxAPI:
                     return {
                         "online": device.get("online", True),
                         "connectionType": connection_type,
+                        "connectionUpdateDate": device.get("connectionUpdateDate"),
                     }
 
                 data = latest_data.get("fullData")
@@ -96,11 +97,13 @@ class DuuxAPI:
                     return {
                         "online": device.get("online", True),
                         "connectionType": connection_type,
+                        "connectionUpdateDate": device.get("connectionUpdateDate"),
                     }
 
                 data_copy = data.copy()
                 data_copy["online"] = device.get("online", True)
                 data_copy["connectionType"] = connection_type
+                data_copy["connectionUpdateDate"] = device.get("connectionUpdateDate")
                 return data_copy
         return {}
 
@@ -152,6 +155,11 @@ class DuuxAPI:
         """Set heater mode (1=Low, 2=High, 3=Boost)."""
         mode_val = max(1, min(3, int(mode)))
         return self.send_command(device_mac, f"tune set heating {mode_val}")
+
+    def set_fan_mode(self, device_mac, mode):
+        """Set fan mode (0=Normal, 1=Natural, 2=Night)."""
+        mode_val = max(0, min(2, int(mode)))
+        return self.send_command(device_mac, f"tune set mode {mode_val}")
 
     def set_dry_mode(self, device_mac, mode):
         """Set dryer mode (0=Auto, 1=Continuous)."""

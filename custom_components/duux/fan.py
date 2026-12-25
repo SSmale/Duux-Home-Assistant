@@ -245,7 +245,7 @@ class DuuxFan(CoordinatorEntity, FanEntity):
 
         if mode_value is not None:
             await self.hass.async_add_executor_job(
-                self._api.set_mode, self._device_mac, mode_value
+                self._api.set_fan_mode, self._device_mac, mode_value
             )
             newData = self.coordinator.data
             newData["mode"] = mode_value
