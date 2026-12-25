@@ -1,11 +1,14 @@
 """Unit tests for custom_components.duux.binary_sensor."""
 
-from custom_components.duux import const
+from unittest.mock import MagicMock
+
+from custom_components.duux import DuuxDataUpdateCoordinator, const
 from custom_components.duux.binary_sensor import (
     DuuxConnectivitySensor,
     DuuxErrorSensor,
     async_setup_entry,
 )
+from custom_components.duux.duux_api import DuuxAPI
 
 # ---------------------------------------------------------------------------
 # DuuxErrorSensor (binary "problem" sensor)
@@ -88,6 +91,54 @@ def test_connectivity_sensor_updates_after_poll(make_coordinator, mock_api):
         "last_seen": "2026-01-02T00:00:00Z",
         "connection_type": "tcp",
     }
+
+
+async def test_connectivity_sensor_changes_between_two_polls(fake_hass):
+    """Two real polls: only the API response changes, and the sensor follows."""
+
+    def response(online, connection_type, updated):
+        envelope = {
+            **DEVICE,
+            "online": online,
+            "connectionType": connection_type,
+            "connectionUpdateDate": updated,
+            "latestData": {"fullData": {"power": 1}},
+        }
+        return MagicMock(json=MagicMock(return_value={"data": [envelope]}))
+
+    api = DuuxAPI("x@example.com", "y")
+    api.session = MagicMock()
+    api.session.get.side_effect = [
+        response(True, "mqtt", "2026-01-01T00:00:00Z"),
+        response(False, "tcp", "2026-01-02T00:00:00Z"),
+    ]
+    coordinator = DuuxDataUpdateCoordinator(
+        fake_hass,
+        api=api,
+        device_id=DEVICE["deviceId"],
+        device_name=DEVICE["displayName"],
+        config_entry=MagicMock(),
+    )
+
+    coordinator.data = await coordinator._async_update_data()
+    entity = DuuxConnectivitySensor(coordinator, api, DEVICE)
+    entity.async_write_ha_state = MagicMock()
+
+    assert entity.is_on is True
+    assert entity.extra_state_attributes == {
+        "last_seen": "2026-01-01T00:00:00Z",
+        "connection_type": "mqtt",
+    }
+
+    coordinator.data = await coordinator._async_update_data()
+    entity._handle_coordinator_update()
+
+    assert entity.is_on is False
+    assert entity.extra_state_attributes == {
+        "last_seen": "2026-01-02T00:00:00Z",
+        "connection_type": "tcp",
+    }
+    entity.async_write_ha_state.assert_called_once()
 
 
 def test_connectivity_sensor_off_when_online_key_missing(make_coordinator, mock_api):
