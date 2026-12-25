@@ -7,6 +7,7 @@ Restarting resets the state. It is Go, standard library only, and only used for 
 
 Endpoints: `POST /auth/v4/login` (any credentials; replies `{"token": ...}`),
 `GET /smarthome/sensors`, `POST /sensor/{deviceId}/commands`.
+Test hook (not in the real API): `POST /mock/{deviceId}/connection` with `{"online": false, "connectionType": "tcp", "connectionUpdateDate": "..."}` (all optional) changes the device's connectivity.
 
 ## Start
 

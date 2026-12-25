@@ -1,12 +1,17 @@
 # custom_components/duux/duux_api.py
 
 import logging
+import threading
+import time
 
 import requests
 
 from .const import API_BASE_URL, API_COMMANDS, API_LOGIN, API_SENSORS
 
 _LOGGER = logging.getLogger(__name__)
+
+REQUEST_TIMEOUT = 10  # seconds
+RELOGIN_INTERVAL = 300  # seconds between automatic login attempts
 
 
 class DuuxAPI:
@@ -18,6 +23,8 @@ class DuuxAPI:
         self.password = password
         self.token = None
         self.session = requests.Session()
+        self._login_lock = threading.Lock()
+        self._next_relogin = 0.0
 
     def login(self):
         """Login to Duux API."""
@@ -25,6 +32,8 @@ class DuuxAPI:
             response = self.session.post(
                 f"{API_BASE_URL}{API_LOGIN}",
                 json={"username": self.email, "password": self.password},
+                headers={"Authorization": None},  # never send an expired token
+                timeout=REQUEST_TIMEOUT,
             )
             response.raise_for_status()
             data = response.json()
@@ -40,19 +49,34 @@ class DuuxAPI:
             _LOGGER.error("No token received from Duux API")
             return False
 
+    def _relogin(self, rejected_token):
+        """Replace a rejected token; True if a retry is worthwhile.
+
+        Devices are polled from several threads, so only the first one logs in.
+        """
+        with self._login_lock:
+            if self.token != rejected_token:
+                return True
+            if time.monotonic() < self._next_relogin:
+                return False
+            self._next_relogin = time.monotonic() + RELOGIN_INTERVAL
+            return self.login()
+
+    def _request(self, method, url, **kwargs):
+        """Send a request, logging in again once if the token is rejected."""
+        token = self.token
+        response = method(url, timeout=REQUEST_TIMEOUT, **kwargs)
+        if response.status_code == 401 and self._relogin(token):
+            response = method(url, timeout=REQUEST_TIMEOUT, **kwargs)
+        response.raise_for_status()
+        return response
+
     def get_devices(self):
-        """Get all Duux devices."""
-        try:
-            response = self.session.get(f"{API_BASE_URL}{API_SENSORS}")
-            response.raise_for_status()
-            devices = response.json().get("data")
-        except Exception as e:
-            # todo: refresh the login session and try again.
-            _LOGGER.error("Failed to get devices: %s", e)
-            return []
-        else:
-            _LOGGER.debug("Found %s Duux device(s)", len(devices))
-            return devices
+        """Get all Duux devices. Raises if Duux cannot be reached."""
+        response = self._request(self.session.get, f"{API_BASE_URL}{API_SENSORS}")
+        devices = response.json()["data"]
+        _LOGGER.debug("Found %s Duux device(s)", len(devices))
+        return devices
 
     def get_device_status(self, device_id):
         """Get status of a specific device."""
@@ -65,6 +89,7 @@ class DuuxAPI:
                     return {
                         "online": device.get("online", True),
                         "connectionType": connection_type,
+                        "connectionUpdateDate": device.get("connectionUpdateDate"),
                     }
 
                 data = latest_data.get("fullData")
@@ -72,11 +97,13 @@ class DuuxAPI:
                     return {
                         "online": device.get("online", True),
                         "connectionType": connection_type,
+                        "connectionUpdateDate": device.get("connectionUpdateDate"),
                     }
 
                 data_copy = data.copy()
                 data_copy["online"] = device.get("online", True)
                 data_copy["connectionType"] = connection_type
+                data_copy["connectionUpdateDate"] = device.get("connectionUpdateDate")
                 return data_copy
         return {}
 
@@ -84,8 +111,7 @@ class DuuxAPI:
         """Send command to device."""
         try:
             url = f"{API_BASE_URL}{API_COMMANDS}".replace("{deviceMac}", device_mac)
-            response = self.session.post(url, json={"command": command})
-            response.raise_for_status()
+            self._request(self.session.post, url, json={"command": command})
         except Exception as e:
             _LOGGER.error("Failed to send command: %s", e)
             return False
@@ -129,6 +155,11 @@ class DuuxAPI:
         """Set heater mode (1=Low, 2=High, 3=Boost)."""
         mode_val = max(1, min(3, int(mode)))
         return self.send_command(device_mac, f"tune set heating {mode_val}")
+
+    def set_fan_mode(self, device_mac, mode):
+        """Set fan mode (0=Normal, 1=Natural, 2=Night)."""
+        mode_val = max(0, min(2, int(mode)))
+        return self.send_command(device_mac, f"tune set mode {mode_val}")
 
     def set_dry_mode(self, device_mac, mode):
         """Set dryer mode (0=Auto, 1=Continuous)."""

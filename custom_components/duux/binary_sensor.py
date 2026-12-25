@@ -125,8 +125,8 @@ class DuuxConnectivitySensor(DuuxBinarySensor):
                 translation_key="connected",
                 device_class=BinarySensorDeviceClass.CONNECTIVITY,
                 attrs=lambda data: {
-                    "last_seen": device.get("connectionUpdateDate"),
-                    "connection_type": device.get("connectionType"),
+                    "last_seen": (data or {}).get("connectionUpdateDate"),
+                    "connection_type": (data or {}).get("connectionType"),
                 },
             ),
         )
@@ -136,8 +136,7 @@ class DuuxConnectivitySensor(DuuxBinarySensor):
         """True when the device is online.
 
         CONNECTIVITY device class: True = Connected, False = Disconnected.
-        The 'online' flag lives on the device envelope, not the polled
-        status payload, so we read from self._device rather than
-        coordinator.data.
+        DuuxAPI.get_device_status() copies the device's 'online' flag into
+        the coordinator data, so this updates on every poll.
         """
-        return bool(self._device.get("online", False))
+        return bool((self.coordinator.data or {}).get("online", False))

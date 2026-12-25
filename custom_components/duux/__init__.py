@@ -6,6 +6,7 @@ from datetime import timedelta
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.device_registry import DeviceEntry
@@ -47,7 +48,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         return False
 
     # Get devices
-    devices = await hass.async_add_executor_job(api.get_devices)
+    try:
+        devices = await hass.async_add_executor_job(api.get_devices)
+    except Exception as err:
+        raise ConfigEntryNotReady(f"Error communicating with API: {err}") from err
     if not devices:
         _LOGGER.error("No Duux devices found")
         return False
@@ -222,5 +226,6 @@ class DuuxDataUpdateCoordinator(DataUpdateCoordinator):
             )
         except Exception as err:
             raise UpdateFailed(f"Error communicating with API: {err}") from err
-        else:
-            return data
+        if not data:
+            raise UpdateFailed("Device is missing from the Duux account")
+        return data

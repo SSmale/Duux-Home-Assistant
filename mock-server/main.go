@@ -53,7 +53,35 @@ func (s *server) routes() http.Handler {
 		writeJSON(w, 200, map[string]any{"data": s.devices, "issues": []any{}})
 	})
 	mux.HandleFunc("POST /sensor/{mac}/commands", s.command)
+	// Test hook, not part of the Duux API: set a device's connectivity.
+	mux.HandleFunc("POST /mock/{mac}/connection", s.connection)
 	return mux
+}
+
+// connection sets "online", "connectionType" and "connectionUpdateDate" (all optional)
+// on the device envelope, so tests can see the Connected sensor change.
+func (s *server) connection(w http.ResponseWriter, r *http.Request) {
+	var body map[string]any
+	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body) != nil {
+		writeJSON(w, 400, map[string]any{"error": "invalid body"})
+		return
+	}
+	mac := r.PathValue("mac")
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, d := range s.devices {
+		if d["deviceId"] != mac {
+			continue
+		}
+		for _, k := range []string{"online", "connectionType", "connectionUpdateDate"} {
+			if v, ok := body[k]; ok {
+				d[k] = v
+			}
+		}
+		writeJSON(w, 200, map[string]any{"success": true})
+		return
+	}
+	writeJSON(w, 404, map[string]any{"error": fmt.Sprintf("device %s not found", mac)})
 }
 
 func (s *server) command(w http.ResponseWriter, r *http.Request) {
