@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.20.2](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.20.1...v2.20.2) (2026-12-25)
+
+* check the Connected sensor changes between two polls ([3e93d8d](https://github.com/SSmale/Duux-Home-Assistant/commit/3e93d8d6c7cc3516fe5faae8b8c4459f7d5c85a1))
+* drive PRs 172-174 end to end against the mock server ([1cdb670](https://github.com/SSmale/Duux-Home-Assistant/commit/1cdb6707f8d553842828e466e4d80d09b764e33a))
+* end-to-end checks for the fan preset, Connected sensor and outage fixes ([#175](https://github.com/SSmale/Duux-Home-Assistant/issues/175)) ([eb376d0](https://github.com/SSmale/Duux-Home-Assistant/commit/eb376d04d28a9c1db59cf1fb4ca7219c32804987)), references [#172](https://github.com/SSmale/Duux-Home-Assistant/issues/172) [#173](https://github.com/SSmale/Duux-Home-Assistant/issues/173) [#174](https://github.com/SSmale/Duux-Home-Assistant/issues/174)
+* let the mock flip connectivity so the e2e Connected sensor test sees a change ([057e49e](https://github.com/SSmale/Duux-Home-Assistant/commit/057e49e4392166d3c40d6c020e92c71f4f5f2a4b))
+* open a PR when a pre-* branch is pushed ([367ca32](https://github.com/SSmale/Duux-Home-Assistant/commit/367ca32e842e697ce922983c8fdb286731a95208))
+* open a PR when a pre-* branch is pushed ([#156](https://github.com/SSmale/Duux-Home-Assistant/issues/156)) ([c1b2963](https://github.com/SSmale/Duux-Home-Assistant/commit/c1b2963dcdfdea0f81c75c1a3ac078a7d4083333))
+* open pre-branch PRs with the PR bot App token ([f06c178](https://github.com/SSmale/Duux-Home-Assistant/commit/f06c17830ac5f32c401c102e8c1bf8c06571e256))
+
+### Fixed
+
+* mark devices unavailable when Duux is unreachable ([ea8f864](https://github.com/SSmale/Duux-Home-Assistant/commit/ea8f864ad7e40d2b94932ec6ac41a39b1d78b211))
+* send the correct command for fan presets ([654e98f](https://github.com/SSmale/Duux-Home-Assistant/commit/654e98f7e6fbf6e963c887621dcee9afcfd1bbd7))
+* update the Connected sensor on every poll ([47d30da](https://github.com/SSmale/Duux-Home-Assistant/commit/47d30daa040331839c3130c7f884cd5f6defe8a0))
+
 ## [2.20.1](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.20.0...v2.20.1) (2026-12-23)
 
 * put the Whisper Flex 2 preset note under Whisper Flex 2 ([679d9b9](https://github.com/SSmale/Duux-Home-Assistant/commit/679d9b9f5d9e7c542c098e0568f77deea0b72365))
@@ -530,6 +546,7 @@ All notable changes to this project will be documented in this file.
 * [ ] Add sensor entities for power consumption
 * [ ] Local API support (if available)
 * [ ] Energy dashboard integration
+
 
 
 
