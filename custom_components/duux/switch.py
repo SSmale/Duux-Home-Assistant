@@ -18,6 +18,7 @@ from custom_components.duux.const import (
     DUUX_STID_WHISPER_FLEX,
     DUUX_STID_WHISPER_FLEX_2,
     DUUX_STID_WHISPER_FLEX_ELIVATE,
+    DUUX_STID_WHISPER_FLEX_GEN2,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -58,6 +59,11 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
         if sensor_type_id in [
             DUUX_STID_WHISPER_FLEX_ELIVATE,
         ]:
+            entities.append(DuuxNightModeSwitch(coordinator, api, device))
+            entities.append(DuuxIonizerSwitch(coordinator, api, device))
+
+        if sensor_type_id == DUUX_STID_WHISPER_FLEX_GEN2:
+            entities.append(DuuxChildLockSwitch(coordinator, api, device))
             entities.append(DuuxNightModeSwitch(coordinator, api, device))
             entities.append(DuuxIonizerSwitch(coordinator, api, device))
 
