@@ -231,3 +231,49 @@ async def test_original_bora_gets_child_lock_and_cleaning_switches(
         "DuuxChildLockSwitch",
         "DuuxCleaningModeSwitch",
     ]
+
+
+async def test_whisper_flex_gen2_gets_lock_night_and_ionizer(
+    fake_hass, make_coordinator
+):
+    device = {
+        "id": 100071,
+        "deviceId": "AA:00:00:00:00:71",
+        "displayName": "Whisper Flex Gen2",
+        "sensorTypeId": 71,
+        "sensorType": {"type": 60, "name": "DUUX Whisper Flex Gen2"},
+    }
+    fake_hass.data[const.DOMAIN] = {
+        "entry_1": {
+            "api": object(),
+            "coordinators": {device["deviceId"]: make_coordinator({"power": 1})},
+            "devices": [device],
+        }
+    }
+    added = []
+    await async_setup_entry(
+        fake_hass, type("Entry", (), {"entry_id": "entry_1"})(), added.append
+    )
+
+    assert sorted(type(e).__name__ for e in added[0]) == [
+        "DuuxChildLockSwitch",
+        "DuuxIonizerSwitch",
+        "DuuxNightModeSwitch",
+    ]
+
+
+@pytest.mark.parametrize(
+    "switch_cls,key",
+    [
+        (DuuxChildLockSwitch, "lock"),
+        (DuuxNightModeSwitch, "night"),
+        (DuuxIonizerSwitch, "ion"),
+    ],
+)
+@pytest.mark.parametrize("on,off", [(1, 0), (True, False)])
+def test_switch_state_reads_int_and_bool(
+    make_coordinator, mock_api, switch_cls, key, on, off
+):
+    device = {"id": 100071, "deviceId": "AA:00:00:00:00:71", "sensorTypeId": 71}
+    assert switch_cls(make_coordinator({key: on}), mock_api, device).is_on is True
+    assert switch_cls(make_coordinator({key: off}), mock_api, device).is_on is False

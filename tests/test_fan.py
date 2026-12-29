@@ -666,3 +666,78 @@ async def test_async_setup_entry_dispatches_correct_entity_classes(
         "duux_100012",
     }
     assert set(classes_by_unique_id) == fan_device_ids
+
+
+# ---------------------------------------------------------------------------
+# DuuxWhisperFlexGen2Fan (sensorTypeId 71, speed 1-30, no presets/oscillation)
+# ---------------------------------------------------------------------------
+
+_GEN2_DEVICE = {
+    "id": 100071,
+    "deviceId": "AA:00:00:00:00:71",
+    "displayName": "Whisper Flex Gen2",
+    "sensorType": {"type": 60, "name": "DUUX Whisper Flex Gen2"},
+}
+
+
+def test_whisper_flex_gen2_speed_range_is_1_to_30(make_coordinator, mock_api):
+    from custom_components.duux.fan import DuuxWhisperFlexGen2Fan
+
+    entity = DuuxWhisperFlexGen2Fan(
+        make_coordinator({"power": 1, "speed": 15}), mock_api, _GEN2_DEVICE
+    )
+
+    assert entity._speed_range == list(range(1, 31))
+    assert entity.speed_count == 30
+    assert entity.is_on is True
+
+
+def test_whisper_flex_gen2_has_no_presets_or_oscillation(make_coordinator, mock_api):
+    from custom_components.duux.fan import DuuxWhisperFlexGen2Fan
+
+    entity = DuuxWhisperFlexGen2Fan(
+        make_coordinator({"power": 1, "speed": 1, "mode": 1}), mock_api, _GEN2_DEVICE
+    )
+
+    assert entity.preset_modes is None
+    assert entity.preset_mode is None
+    assert not entity.supported_features & FanEntityFeature.PRESET_MODE
+    assert not entity.supported_features & FanEntityFeature.OSCILLATE
+    assert entity.supported_features & FanEntityFeature.SET_SPEED
+
+
+async def test_whisper_flex_gen2_100_percent_sends_speed_30(
+    make_coordinator, mock_api, make_hass
+):
+    from custom_components.duux.fan import DuuxWhisperFlexGen2Fan
+
+    entity = attach_hass(
+        DuuxWhisperFlexGen2Fan(
+            make_coordinator({"power": 1, "speed": 1}), mock_api, _GEN2_DEVICE
+        ),
+        make_hass(),
+    )
+
+    await entity.async_set_percentage(100)
+
+    assert mock_api.set_speed.call_args.args[1] == 30
+
+
+async def test_setup_entry_creates_gen2_fan_without_autodiscovery(
+    fake_hass, make_coordinator
+):
+    device = {**_GEN2_DEVICE, "type": 60, "sensorTypeId": 71}
+    device["sensorType"] = {**_GEN2_DEVICE["sensorType"], "id": 71}
+    fake_hass.data[const.DOMAIN] = {
+        "entry_1": {
+            "api": object(),
+            "coordinators": {device["deviceId"]: make_coordinator({"power": 1})},
+            "devices": [device],
+        }
+    }
+    added = []
+    await async_setup_entry(
+        fake_hass, type("Entry", (), {"entry_id": "entry_1"})(), added.append
+    )
+
+    assert [type(e).__name__ for e in added[0]] == ["DuuxWhisperFlexGen2Fan"]
