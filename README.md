@@ -37,6 +37,7 @@ A Home Assistant integration for Duux products, allowing you to control your dev
 - 💧 Dehumidifiers & Humidifiers
   - Bora Dehumidifier (2024)
   - Bora Dehumidifier (original)
+  - Beam 5L Humidifier
   - Beam Mini Humidifier
   - Neo Humidifier
 <!-- device-list:end -->
@@ -156,6 +157,14 @@ A Home Assistant integration for Duux products, allowing you to control your dev
 
 - 💧 **Humidity Control**, ✌️ **Drying Modes**, 🍃 **Two Fan Speeds**, 💧 **Humidity Sensor** and ⏲️ **Timer**, as for the 2024 model
 - 🔒 **Child Lock** and 🧹 **Cleaning Mode** switches; sleep and laundry are not reported by this model
+
+#### Duux Beam 5L Humidifier
+
+- ⚡ Turn the humidifier on or off
+- 💧 Set target humidity from 40% to 80%
+- 🌡️ Monitor room temperature and relative humidity with separate sensors
+
+Use the Duux app or remote to switch between automatic and manual modes.
 
 #### Duux Beam Mini Humidifier
 
