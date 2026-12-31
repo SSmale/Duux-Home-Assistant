@@ -31,6 +31,7 @@ from .const import (
     DUUX_STID_WHISPER_FLEX,
     DUUX_STID_WHISPER_FLEX_2,
     DUUX_STID_WHISPER_FLEX_ELIVATE,
+    DUUX_STID_WHISPER_FLEX_GEN2,
     DUUX_STID_WHISPER_FLEX_ULTIMATE,
 )
 
@@ -101,6 +102,8 @@ async def async_setup_entry(
             entities.append(DuuxWhisperFlexUltimateFan(coordinator, api, device))
         elif sensor_type_id == DUUX_STID_WHISPER_FLEX_ELIVATE:
             entities.append(DuuxWhisperFlexElevateFan(coordinator, api, device))
+        elif sensor_type_id == DUUX_STID_WHISPER_FLEX_GEN2:
+            entities.append(DuuxWhisperFlexGen2Fan(coordinator, api, device))
         else:
             entities.append(DuuxFanAutoDiscovery(coordinator, api, device))
             _LOGGER.warning(
@@ -282,6 +285,30 @@ class DuuxWhisperFlexTwoFan(DuuxFan):
         if preset_mode is not None:
             raise HomeAssistantError(PRESET_READONLY_MESSAGE)
         await super().async_turn_on(percentage=percentage, **kwargs)
+
+
+class DuuxWhisperFlexGen2Fan(DuuxFan):
+    """Representation of a DUUX Whisper Flex Gen2 fan (sensorTypeId 71).
+
+    The schema has power and speed 1-30 only: no presets, no oscillation.
+    """
+
+    def __init__(self, coordinator, api, device) -> None:
+        """Initialize the fan."""
+        super().__init__(coordinator, api, device)
+        self._speed_range = list(range(1, 31))
+        self._attr_speed_count = len(self._speed_range)
+        self._attr_preset_modes = None
+        self._attr_supported_features = (
+            FanEntityFeature.SET_SPEED
+            | FanEntityFeature.TURN_ON
+            | FanEntityFeature.TURN_OFF
+        )
+
+    @property
+    def preset_mode(self) -> None:
+        """This model has no preset modes."""
+        return None
 
 
 class DuuxWhisperFlexElevateFan(DuuxFan):

@@ -27,6 +27,7 @@ A Home Assistant integration for Duux products, allowing you to control your dev
   - Threesixty 2023
 - 💨 Fans
   - Whisper Flex Elevate
+  - Whisper Flex Gen2
   - Whisper Flex Ultimate
   - Whisper Flex
   - Whisper Flex 2
@@ -87,6 +88,14 @@ A Home Assistant integration for Duux products, allowing you to control your dev
 - 🌀 **Two Modes**: Normal and Natural
 - 🔄 **Oscillation**: Horizontal oscillation on/off
 - 🌙 **Night Mode**: Reduce noise and dim the display
+- ⚡ **Ionizer**: On/off control
+
+#### Duux Whisper Flex Gen2
+
+- ⚡ **Power**: On/Off control
+- 💨 **30-Speed Fan**: Fine-grained speed control (1–30)
+- 🔒 **Child Lock**: On/off control
+- 🌙 **Night Mode**: On/off control
 - ⚡ **Ionizer**: On/off control
 
 #### Duux Whisper Flex Ultimate

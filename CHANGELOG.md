@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.21.0](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.20.2...v2.21.0) (2026-12-29)
+
+### Added
+
+* accept device type 60 as a fan ([#133](https://github.com/SSmale/Duux-Home-Assistant/issues/133)) ([2b4fb63](https://github.com/SSmale/Duux-Home-Assistant/commit/2b4fb63684a8c17b7f3134aab36dc1f83b857a1e))
+* add Whisper Flex Gen2 ([#133](https://github.com/SSmale/Duux-Home-Assistant/issues/133)) ([01a11fc](https://github.com/SSmale/Duux-Home-Assistant/commit/01a11fc5a1b8178b7188a18b55ffe3c155588247))
+* add Whisper Flex Gen2 ([#133](https://github.com/SSmale/Duux-Home-Assistant/issues/133)) ([#177](https://github.com/SSmale/Duux-Home-Assistant/issues/177)) ([d0a5a10](https://github.com/SSmale/Duux-Home-Assistant/commit/d0a5a10493004e426609d864056bcc58543f07b3))
+
 ## [2.20.2](https://github.com/SSmale/Duux-Home-Assistant/compare/v2.20.1...v2.20.2) (2026-12-25)
 
 * check the Connected sensor changes between two polls ([3e93d8d](https://github.com/SSmale/Duux-Home-Assistant/commit/3e93d8d6c7cc3516fe5faae8b8c4459f7d5c85a1))
@@ -546,6 +554,7 @@ All notable changes to this project will be documented in this file.
 * [ ] Add sensor entities for power consumption
 * [ ] Local API support (if available)
 * [ ] Energy dashboard integration
+
 
 
 
