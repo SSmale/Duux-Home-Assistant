@@ -28,6 +28,7 @@ from .const import (
     CONF_MODE_MAPPING,
     DOMAIN,
     DUUX_ERRID,
+    DUUX_STID_BEAM,
     DUUX_STID_BEAM_MINI,
     DUUX_STID_BORA,
     DUUX_STID_BORA_2024,
@@ -73,7 +74,7 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
             entities.append(DuuxFilterLifeSensor(coordinator, api, device))
             entities.append(DuuxAirQualitySensor(coordinator, api, device))
             entities.append(DuuxBright2TimeRemainingSensor(coordinator, api, device))
-        elif sensor_type_id == DUUX_STID_BEAM_MINI:
+        elif sensor_type_id in (DUUX_STID_BEAM, DUUX_STID_BEAM_MINI):
             entities.append(DuuxHumiditySensor(coordinator, api, device))
             entities.append(DuuxTempSensor(coordinator, api, device))
         elif coordinator.data.get("temp") is not None:

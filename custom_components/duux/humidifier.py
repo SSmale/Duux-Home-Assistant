@@ -18,6 +18,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .const import (
     DOMAIN,
     DUUX_DTID_HUMIDIFIER,
+    DUUX_STID_BEAM,
     DUUX_STID_BEAM_MINI,
     DUUX_STID_BORA,
     DUUX_STID_BORA_2024,
@@ -58,6 +59,8 @@ async def async_setup_entry(
         # Add the Neo to the setup loop
         elif sensor_type_id == DUUX_STID_NEO:
             entities.append(DuuxNeoHumidifier(coordinator, api, device))
+        elif sensor_type_id == DUUX_STID_BEAM:
+            entities.append(DuuxBeamHumidifier(coordinator, api, device))
         elif sensor_type_id == DUUX_STID_BEAM_MINI:
             entities.append(DuuxBeamMiniDehumidifier(coordinator, api, device))
         else:
@@ -254,6 +257,19 @@ class DuuxBoraDehumidifier(DuuxDehumidifier):
         newData = self.coordinator.data
         newData["mode"] = int(mode)
         self.coordinator.async_set_updated_data(newData)
+
+
+class DuuxBeamHumidifier(DuuxBase):
+    """Duux Beam 5L. Power alone does not indicate active mist output."""
+
+    def __init__(self, coordinator, api, device):
+        super().__init__(coordinator, api, device)
+        self._attr_device_class = HumidifierDeviceClass.HUMIDIFIER
+        # The Beam advertises power and humidity, but no mode command.
+        self._attr_supported_features = HumidifierEntityFeature(0)
+        # The physical controls start at 40% and the cloud API caps at 80%.
+        self._attr_min_humidity = 40
+        self._attr_max_humidity = 80
 
 
 class DuuxBeamMiniDehumidifier(DuuxHumidifier):
